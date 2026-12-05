@@ -1,35 +1,26 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TechLoan.Api.Datos.Interfaces;
 using TechLoan.Api.Models;
-using TechLoan.Api.Repositorio;
 using TechLoan.Api.Servicios;
 
 namespace TechLoan.Api.Controllers;
 
+[Route("api/[controller]")]
 [ApiController]
-[Route("api/auth")]
-public class AuthController : ControllerBase
+public class AuthController(ICuentaDatos cuentaDatos, ITokenService tokenService) : ControllerBase
 {
-    private readonly ICuentaRepository _cuentas;
-    private readonly ITokenService _tokens;
-
-    public AuthController(ICuentaRepository cuentas, ITokenService tokens)
-    {
-        _cuentas = cuentas;
-        _tokens = tokens;
-    }
-
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginRequest request)
+    public async Task<IActionResult> Login([FromBody] LoginDto modelo)
     {
-        if (string.IsNullOrWhiteSpace(request.Correo) || string.IsNullOrWhiteSpace(request.Contrasena))
+        if (string.IsNullOrWhiteSpace(modelo.Correo) || string.IsNullOrWhiteSpace(modelo.Contrasena))
             return BadRequest(new { mensaje = "Ingresa tu correo y tu contraseña." });
 
-        var cuenta = await _cuentas.ObtenerCuentaLoginAsync(request.Correo.Trim());
-        if (cuenta is null || !ContrasenaValida(request.Contrasena, cuenta.ContrasenaHash))
+        var cuenta = await cuentaDatos.ObtenerCuentaLoginAsync(modelo.Correo.Trim());
+        if (cuenta is null || !ContrasenaValida(modelo.Contrasena, cuenta.ContrasenaHash))
             return Unauthorized(new { mensaje = "Correo o contraseña incorrectos." });
 
-        var (token, expira) = _tokens.GenerarToken(cuenta);
-        return Ok(new LoginResponse
+        var (token, expira) = tokenService.GenerarToken(cuenta);
+        return Ok(new LoginRespuestaDto
         {
             Token = token,
             ExpiraEn = expira,
@@ -41,7 +32,7 @@ public class AuthController : ControllerBase
         });
     }
 
-    // Si el hash guardado no es un BCrypt válido (por ejemplo REEMPLAZAR_HASH), se trata como contraseña incorrecta
+    // Si el hash no es un BCrypt válido, se trata como contraseña incorrecta
     private static bool ContrasenaValida(string contrasena, string hash)
     {
         try { return BCrypt.Net.BCrypt.Verify(contrasena, hash); }

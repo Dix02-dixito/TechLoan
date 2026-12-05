@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
-using TechLoan.Api.Repositorio;
+using TechLoan.Api.Datos.Implementaciones;
+using TechLoan.Api.Datos.Interfaces;
 using TechLoan.Api.Servicios;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,7 +15,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddScoped<ICuentaRepository, CuentaRepository>();
+builder.Services.AddScoped<ICuentaDatos, CuentaDatos>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 builder.Services

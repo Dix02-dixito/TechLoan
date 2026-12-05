@@ -6,11 +6,6 @@ using TechLoan.Api.Models;
 
 namespace TechLoan.Api.Servicios;
 
-public interface ITokenService
-{
-    (string Token, DateTime ExpiraEn) GenerarToken(CuentaLogin cuenta);
-}
-
 public class TokenService : ITokenService
 {
     private readonly IConfiguration _config;
@@ -20,7 +15,7 @@ public class TokenService : ITokenService
         _config = config;
     }
 
-    public (string Token, DateTime ExpiraEn) GenerarToken(CuentaLogin cuenta)
+    public (string Token, DateTime ExpiraEn) GenerarToken(CuentaLoginDto cuenta)
     {
         var clave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
         var credenciales = new SigningCredentials(clave, SecurityAlgorithms.HmacSha256);
