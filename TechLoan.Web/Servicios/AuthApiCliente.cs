@@ -25,5 +25,31 @@ namespace TechLoan.Web.Servicios
                 return (null, "No se pudo conectar con el servicio. Inténtalo más tarde.");
             }
         }
+
+        public async Task<(bool Exito, string Mensaje)> ValidarRegistroAsync(RegistroValidarDto modelo)
+        {
+            try
+            {
+                var respuesta = await _httpClient.PostAsJsonAsync("api/Auth/registro/validar", modelo);
+                return await ApiRespuesta.LeerAsync(respuesta, "Te enviamos un código de verificación. Vence en 60 segundos.");
+            }
+            catch (HttpRequestException)
+            {
+                return (false, "No se pudo conectar con el servicio.");
+            }
+        }
+
+        public async Task<(bool Exito, string Mensaje)> ConfirmarRegistroAsync(RegistroConfirmarDto modelo)
+        {
+            try
+            {
+                var respuesta = await _httpClient.PostAsJsonAsync("api/Auth/registro/confirmar", modelo);
+                return await ApiRespuesta.LeerAsync(respuesta, "Tu cuenta se creó correctamente. Ya puedes iniciar sesión.");
+            }
+            catch (HttpRequestException)
+            {
+                return (false, "No se pudo conectar con el servicio.");
+            }
+        }
     }
 }

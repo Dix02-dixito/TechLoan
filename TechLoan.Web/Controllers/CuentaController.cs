@@ -64,5 +64,68 @@ namespace TechLoan.Web.Controllers
         }
 
         [HttpGet] public IActionResult AccesoDenegado() => View();
+
+        [HttpGet]
+        public IActionResult Registro()
+        {
+            if (User.Identity?.IsAuthenticated == true)
+                return RedirectToAction("Index", "Home");
+            return View(new RegistroViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Registro(RegistroViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+                return View(modelo);
+            var dto = new RegistroValidarDto { Codigo = modelo.Codigo.Trim(), Correo = modelo.Correo.Trim() };
+            var (exito, mensaje) = await authApiCliente.ValidarRegistroAsync(dto);
+            if (!exito)
+            {
+                ModelState.AddModelError("", mensaje);
+                return View(modelo);
+            }
+            ViewBag.Aviso = mensaje;
+            return View("ConfirmarRegistro", new RegistroConfirmarViewModel { Codigo = dto.Codigo, Correo = dto.Correo });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmarRegistro(RegistroConfirmarViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+                return View(modelo);
+            var dto = new RegistroConfirmarDto
+            {
+                Codigo = modelo.Codigo,
+                Correo = modelo.Correo,
+                CodigoVerificacion = modelo.CodigoVerificacion.Trim(),
+                Contrasena = modelo.Contrasena
+            };
+            var (exito, mensaje) = await authApiCliente.ConfirmarRegistroAsync(dto);
+            if (!exito)
+            {
+                ModelState.AddModelError("", mensaje);
+                return View(modelo);
+            }
+            TempData["Mensaje"] = mensaje;
+            return RedirectToAction(nameof(Login));
+        }
+
+        // El código vence a los 60 segundos: permite pedir uno nuevo sin volver al paso 1
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReenviarCodigo(RegistroConfirmarViewModel modelo)
+        {
+            ModelState.Clear();
+            var dto = new RegistroValidarDto { Codigo = modelo.Codigo, Correo = modelo.Correo };
+            var (exito, mensaje) = await authApiCliente.ValidarRegistroAsync(dto);
+            if (exito)
+                ViewBag.Aviso = "Te enviamos un código nuevo. El anterior ya no sirve. " + mensaje;
+            else
+                ModelState.AddModelError("", mensaje);
+            return View("ConfirmarRegistro", new RegistroConfirmarViewModel { Codigo = modelo.Codigo, Correo = modelo.Correo });
+        }
     }
 }

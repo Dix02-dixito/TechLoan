@@ -7,8 +7,12 @@ namespace TechLoan.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class AuthController(ICuentaDatos cuentaDatos, ITokenService tokenService) : ControllerBase
+public class AuthController(ICuentaDatos cuentaDatos, ITokenService tokenService,
+                            ICodigoServicio codigoServicio, ICorreoServicio correoServicio) : ControllerBase
 {
+    private const byte PropositoRegistro = 1;
+    private const int MaxIntentosCodigo = 3;
+
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginDto modelo)
     {
@@ -37,5 +41,35 @@ public class AuthController(ICuentaDatos cuentaDatos, ITokenService tokenService
     {
         try { return BCrypt.Net.BCrypt.Verify(contrasena, hash); }
         catch { return false; }
+    }
+
+    //crearcuenta
+    [HttpPost("registro/validar")]
+    public async Task<IActionResult> ValidarRegistro([FromBody] RegistroValidarDto modelo)
+    {
+        var persona = await cuentaDatos.ValidarPadronRegistroAsync(modelo.Codigo.Trim(), modelo.Correo.Trim());
+        var codigo = codigoServicio.GenerarCodigo();
+        await cuentaDatos.RegistrarCodigoVerificacionAsync(persona.IdPersona, PropositoRegistro,
+                                                           codigoServicio.CalcularHash(persona.IdPersona, codigo));
+        await correoServicio.EnviarCodigoAsync(persona.CorreoInstitucional, codigo);
+        return Ok(new { mensaje = "Te enviamos un código de verificación. Vence en 60 segundos." });
+    }
+
+    [HttpPost("registro/confirmar")]
+    public async Task<IActionResult> ConfirmarRegistro([FromBody] RegistroConfirmarDto modelo)
+    {
+        // Se vuelve a validar el padrón: no se confía en datos que mande el cliente
+        var persona = await cuentaDatos.ValidarPadronRegistroAsync(modelo.Codigo.Trim(), modelo.Correo.Trim());
+        var hash = codigoServicio.CalcularHash(persona.IdPersona, modelo.CodigoVerificacion.Trim());
+        var (valido, intentos) = await cuentaDatos.VerificarCodigoAsync(persona.IdPersona, PropositoRegistro, hash);
+        if (!valido)
+        {
+            int restantes = Math.Max(0, MaxIntentosCodigo - intentos);
+            return BadRequest(new { mensaje = $"El código es incorrecto. Intentos restantes: {restantes}." });
+        }
+        var contrasenaHash = BCrypt.Net.BCrypt.HashPassword(modelo.Contrasena);
+        var idCuenta = await cuentaDatos.CrearCuentaAsync(persona.IdPersona, contrasenaHash);
+        return StatusCode(StatusCodes.Status201Created,
+            new { idCuenta, mensaje = "Tu cuenta se creó correctamente. Ya puedes iniciar sesión." });
     }
 }
