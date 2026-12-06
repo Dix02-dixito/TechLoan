@@ -12,5 +12,7 @@ namespace TechLoan.Api.Datos.Interfaces
         Task<int> CrearCuentaAsync(int idPersona, string contrasenaHash);
 
         Task CambiarContrasenaAsync(int idCuenta, string nuevaContrasenaHash);
+
+        Task<CuentaLoginDto?> ObtenerCuentaPorIdAsync(int idCuenta);
     }
 }

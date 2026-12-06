@@ -1,14 +1,16 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using TechLoan.Web.DTOs;
+using TechLoan.Web.Models;
 using TechLoan.Web.Servicios;
 using TechLoan.Web.ViewModels;
 
 namespace TechLoan.Web.Controllers
 {
-    public class CuentaController(AuthApiCliente authApiCliente) : Controller
+    public class CuentaController(AuthApiCliente authApiCliente, CuentaApiCliente cuentaApiCliente) : Controller
     {
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
@@ -174,6 +176,66 @@ namespace TechLoan.Web.Controllers
             }
             TempData["Mensaje"] = mensaje;
             return RedirectToAction(nameof(Login));
+        }
+
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> MiCuenta()
+        {
+            var modelo = new MiCuentaViewModel();
+            if (!await CargarPerfilAsync(modelo))
+                ViewBag.Error = "No fue posible cargar tus datos.";
+            return View(modelo);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MiCuenta(MiCuentaViewModel modelo)
+        {
+            await CargarPerfilAsync(modelo);
+            if (!ModelState.IsValid)
+                return View(modelo);
+
+            var dto = new CambiarContrasenaDto
+            {
+                ContrasenaActual = modelo.ContrasenaActual,
+                ContrasenaNueva = modelo.ContrasenaNueva
+            };
+            var (exito, mensaje) = await cuentaApiCliente.CambiarContrasenaAsync(dto);
+            if (!exito)
+            {
+                ModelState.AddModelError("", mensaje);
+                return View(modelo);
+            }
+
+            // Quita la marca "debe cambiar contraseña" de la sesión actual, conservando su vencimiento
+            var resultado = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            if (resultado.Succeeded && resultado.Principal?.Identity is ClaimsIdentity identidad)
+            {
+                var marca = identidad.FindFirst("DebeCambiarContrasena");
+                if (marca != null)
+                    identidad.RemoveClaim(marca);
+                identidad.AddClaim(new Claim("DebeCambiarContrasena", "False"));
+                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
+                    new ClaimsPrincipal(identidad), resultado.Properties);
+            }
+            TempData["Mensaje"] = mensaje;
+            return RedirectToAction(nameof(MiCuenta));
+        }
+
+        private async Task<bool> CargarPerfilAsync(MiCuentaViewModel modelo)
+        {
+            modelo.DebeCambiarContrasena = User.FindFirst("DebeCambiarContrasena")?.Value == "True";
+            var perfil = await cuentaApiCliente.ObtenerPerfilAsync();
+            if (perfil == null)
+                return false;
+            modelo.NombreCompleto = $"{perfil.Nombres} {perfil.Apellidos}";
+            modelo.Dni = perfil.Dni;
+            modelo.Codigo = perfil.Codigo;
+            modelo.Correo = perfil.CorreoInstitucional;
+            modelo.Rol = (RolUsuario)perfil.TipoPersona;
+            return true;
         }
     }
 }

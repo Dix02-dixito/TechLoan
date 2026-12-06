@@ -101,4 +101,28 @@ public class CuentaDatos(IConfiguration configuration) : ICuentaDatos
         await conexion.OpenAsync();
         await comando.ExecuteNonQueryAsync();
     }
+
+    public async Task<CuentaLoginDto?> ObtenerCuentaPorIdAsync(int idCuenta)
+    {
+        using var conexion = new SqlConnection(_cadenaConexion);
+        using var comando = new SqlCommand("usp_ObtenerCuentaPorId", conexion);
+        comando.CommandType = CommandType.StoredProcedure;
+        comando.Parameters.Add("@IdCuenta", SqlDbType.Int).Value = idCuenta;
+        await conexion.OpenAsync();
+        using var reader = await comando.ExecuteReaderAsync();
+        if (await reader.ReadAsync())
+        {
+            return new CuentaLoginDto
+            {
+                IdCuenta = reader.GetInt32(reader.GetOrdinal("IdCuenta")),
+                IdPersona = reader.GetInt32(reader.GetOrdinal("IdPersona")),
+                Rol = (RolUsuario)reader.GetByte(reader.GetOrdinal("Rol")),
+                ContrasenaHash = reader.GetString(reader.GetOrdinal("ContrasenaHash")),
+                DebeCambiarContrasena = reader.GetBoolean(reader.GetOrdinal("DebeCambiarContrasena")),
+                Nombres = reader.GetString(reader.GetOrdinal("Nombres")),
+                Apellidos = reader.GetString(reader.GetOrdinal("Apellidos"))
+            };
+        }
+        return null;
+    }
 }

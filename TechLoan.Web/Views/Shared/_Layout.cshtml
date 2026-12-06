@@ -31,6 +31,7 @@
                 {
                     <span class="navbar-text me-2">@User.Identity.Name (@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value)</span>
                     <form asp-controller="Cuenta" asp-action="CerrarSesion" method="post" class="d-inline">
+                        <a asp-controller="Cuenta" asp-action="MiCuenta" class="btn btn-outline-primary btn-sm me-2">Mi cuenta</a>
                         <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
                     </form>
                 }

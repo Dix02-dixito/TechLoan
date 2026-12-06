@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using TechLoan.Web.Middleware;
 using TechLoan.Web.Servicios;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,7 @@ builder.Services.AddHttpClient("TechLoanApi", cliente =>
 }).AddHttpMessageHandler<TokenHandler>();
 builder.Services.AddScoped<AuthApiCliente>();
 builder.Services.AddScoped<UsuariosApiCliente>();
+builder.Services.AddScoped<CuentaApiCliente>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opciones =>
@@ -39,6 +41,8 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
+
+app.UseMiddleware<CambioContrasenaObligatorioMiddleware>();
 
 app.UseAuthorization();
 
