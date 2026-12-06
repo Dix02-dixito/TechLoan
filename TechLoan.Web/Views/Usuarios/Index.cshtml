@@ -17,6 +17,10 @@
     {
         <div class="alert alert-danger">@ViewBag.Error</div>
     }
+    <div class="mb-3">
+        <a asp-action="Registrar" class="btn btn-success">Registrar en el padrón</a>
+        <a asp-action="CrearEncargado" class="btn btn-outline-primary">Crear encargado</a>
+    </div>
     <form asp-controller="Usuarios" asp-action="Index" method="get">
         <div class="card shadow-sm mb-4">
             <div class="card-body">

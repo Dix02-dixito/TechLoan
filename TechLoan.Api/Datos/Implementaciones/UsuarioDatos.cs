@@ -49,5 +49,37 @@ namespace TechLoan.Api.Datos.Implementaciones
                 Datos = lista
             };
         }
+
+        public async Task<int> RegistrarPersonaPadronAsync(UsuarioRegistroDto modelo)
+        {
+            using var conexion = new SqlConnection(_cadenaConexion);
+            using var comando = new SqlCommand("usp_RegistrarPersonaPadron", conexion);
+            comando.CommandType = CommandType.StoredProcedure;
+            comando.Parameters.Add("@Dni", SqlDbType.Char, 8).Value = modelo.Dni;
+            comando.Parameters.Add("@Nombres", SqlDbType.NVarChar, 80).Value = modelo.Nombres;
+            comando.Parameters.Add("@Apellidos", SqlDbType.NVarChar, 80).Value = modelo.Apellidos;
+            comando.Parameters.Add("@Correo", SqlDbType.NVarChar, 120).Value = modelo.Correo;
+            comando.Parameters.Add("@TipoPersona", SqlDbType.TinyInt).Value = modelo.TipoPersona;
+            comando.Parameters.Add("@Codigo", SqlDbType.NVarChar, 20).Value = modelo.Codigo;
+            await conexion.OpenAsync();
+            var resultado = await comando.ExecuteScalarAsync();
+            return Convert.ToInt32(resultado);
+        }
+
+        public async Task<(int IdPersona, int IdCuenta)> CrearEncargadoAsync(EncargadoRegistroDto modelo, string contrasenaHash)
+        {
+            using var conexion = new SqlConnection(_cadenaConexion);
+            using var comando = new SqlCommand("usp_CrearEncargado", conexion);
+            comando.CommandType = CommandType.StoredProcedure;
+            comando.Parameters.Add("@Dni", SqlDbType.Char, 8).Value = modelo.Dni;
+            comando.Parameters.Add("@Nombres", SqlDbType.NVarChar, 80).Value = modelo.Nombres;
+            comando.Parameters.Add("@Apellidos", SqlDbType.NVarChar, 80).Value = modelo.Apellidos;
+            comando.Parameters.Add("@Correo", SqlDbType.NVarChar, 120).Value = modelo.Correo;
+            comando.Parameters.Add("@ContrasenaTemporalHash", SqlDbType.NVarChar, 200).Value = contrasenaHash;
+            await conexion.OpenAsync();
+            using var reader = await comando.ExecuteReaderAsync();
+            await reader.ReadAsync();
+            return (reader.GetInt32(reader.GetOrdinal("IdPersona")), reader.GetInt32(reader.GetOrdinal("IdCuenta")));
+        }
     }
 }

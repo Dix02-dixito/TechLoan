@@ -6,5 +6,8 @@ namespace TechLoan.Api.Datos.Interfaces
     {
         Task<UsuariosPaginadosDto> ListarUsuariosAsync(string? busqueda, int? tipoPersona, bool? activo,
                                                     int pagina, int registrosPorPagina);
+
+        Task<int> RegistrarPersonaPadronAsync(UsuarioRegistroDto modelo);
+        Task<(int IdPersona, int IdCuenta)> CrearEncargadoAsync(EncargadoRegistroDto modelo, string contrasenaHash);
     }
 }
