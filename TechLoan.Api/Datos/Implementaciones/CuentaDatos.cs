@@ -90,4 +90,15 @@ public class CuentaDatos(IConfiguration configuration) : ICuentaDatos
         var resultado = await comando.ExecuteScalarAsync();
         return Convert.ToInt32(resultado);
     }
+
+    public async Task CambiarContrasenaAsync(int idCuenta, string nuevaContrasenaHash)
+    {
+        using var conexion = new SqlConnection(_cadenaConexion);
+        using var comando = new SqlCommand("usp_CambiarContrasena", conexion);
+        comando.CommandType = CommandType.StoredProcedure;
+        comando.Parameters.Add("@IdCuenta", SqlDbType.Int).Value = idCuenta;
+        comando.Parameters.Add("@NuevaContrasenaHash", SqlDbType.NVarChar, 200).Value = nuevaContrasenaHash;
+        await conexion.OpenAsync();
+        await comando.ExecuteNonQueryAsync();
+    }
 }

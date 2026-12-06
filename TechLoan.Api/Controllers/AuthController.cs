@@ -12,6 +12,8 @@ public class AuthController(ICuentaDatos cuentaDatos, ITokenService tokenService
 {
     private const byte PropositoRegistro = 1;
     private const int MaxIntentosCodigo = 3;
+    private const byte PropositoRecuperacion = 2;
+
 
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginDto modelo)
@@ -71,5 +73,40 @@ public class AuthController(ICuentaDatos cuentaDatos, ITokenService tokenService
         var idCuenta = await cuentaDatos.CrearCuentaAsync(persona.IdPersona, contrasenaHash);
         return StatusCode(StatusCodes.Status201Created,
             new { idCuenta, mensaje = "Tu cuenta se creó correctamente. Ya puedes iniciar sesión." });
+    }
+
+    //contraseñasss
+    [HttpPost("recuperar/solicitar")]
+    public async Task<IActionResult> SolicitarRecuperacion([FromBody] RecuperarSolicitarDto modelo)
+    {
+        var correo = modelo.Correo.Trim();
+        var cuenta = await cuentaDatos.ObtenerCuentaLoginAsync(correo);
+        if (cuenta != null)
+        {
+            var codigo = codigoServicio.GenerarCodigo();
+            await cuentaDatos.RegistrarCodigoVerificacionAsync(cuenta.IdPersona, PropositoRecuperacion,
+                                                               codigoServicio.CalcularHash(cuenta.IdPersona, codigo));
+            await correoServicio.EnviarCodigoAsync(correo, codigo);
+        }
+        // Misma respuesta exista o no la cuenta, para no revelar quién tiene cuenta
+        return Ok(new { mensaje = "Si el correo está registrado, te enviamos un código de verificación. Vence en 60 segundos." });
+    }
+
+    [HttpPost("recuperar/confirmar")]
+    public async Task<IActionResult> ConfirmarRecuperacion([FromBody] RecuperarConfirmarDto modelo)
+    {
+        var cuenta = await cuentaDatos.ObtenerCuentaLoginAsync(modelo.Correo.Trim());
+        if (cuenta == null)
+            return BadRequest(new { mensaje = "El código no existe o ya venció. Solicita uno nuevo." });
+
+        var hash = codigoServicio.CalcularHash(cuenta.IdPersona, modelo.CodigoVerificacion.Trim());
+        var (valido, intentos) = await cuentaDatos.VerificarCodigoAsync(cuenta.IdPersona, PropositoRecuperacion, hash);
+        if (!valido)
+        {
+            int restantes = Math.Max(0, MaxIntentosCodigo - intentos);
+            return BadRequest(new { mensaje = $"El código es incorrecto. Intentos restantes: {restantes}." });
+        }
+        await cuentaDatos.CambiarContrasenaAsync(cuenta.IdCuenta, BCrypt.Net.BCrypt.HashPassword(modelo.ContrasenaNueva));
+        return Ok(new { mensaje = "Tu contraseña se actualizó. Ya puedes iniciar sesión." });
     }
 }

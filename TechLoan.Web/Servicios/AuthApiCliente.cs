@@ -51,5 +51,32 @@ namespace TechLoan.Web.Servicios
                 return (false, "No se pudo conectar con el servicio.");
             }
         }
+
+        public async Task<(bool Exito, string Mensaje)> SolicitarRecuperacionAsync(RecuperarSolicitarDto modelo)
+        {
+            try
+            {
+                var respuesta = await _httpClient.PostAsJsonAsync("api/Auth/recuperar/solicitar", modelo);
+                return await ApiRespuesta.LeerAsync(respuesta,
+                    "Si el correo está registrado, te enviamos un código de verificación. Vence en 60 segundos.");
+            }
+            catch (HttpRequestException)
+            {
+                return (false, "No se pudo conectar con el servicio.");
+            }
+        }
+
+        public async Task<(bool Exito, string Mensaje)> ConfirmarRecuperacionAsync(RecuperarConfirmarDto modelo)
+        {
+            try
+            {
+                var respuesta = await _httpClient.PostAsJsonAsync("api/Auth/recuperar/confirmar", modelo);
+                return await ApiRespuesta.LeerAsync(respuesta, "Tu contraseña se actualizó. Ya puedes iniciar sesión.");
+            }
+            catch (HttpRequestException)
+            {
+                return (false, "No se pudo conectar con el servicio.");
+            }
+        }
     }
 }

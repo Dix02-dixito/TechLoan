@@ -10,5 +10,7 @@ namespace TechLoan.Api.Datos.Interfaces
         Task RegistrarCodigoVerificacionAsync(int idPersona, byte proposito, string codigoHash);
         Task<(bool Valido, int IntentosFallidos)> VerificarCodigoAsync(int idPersona, byte proposito, string codigoHash);
         Task<int> CrearCuentaAsync(int idPersona, string contrasenaHash);
+
+        Task CambiarContrasenaAsync(int idCuenta, string nuevaContrasenaHash);
     }
 }

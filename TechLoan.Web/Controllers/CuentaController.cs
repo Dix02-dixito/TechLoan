@@ -127,5 +127,53 @@ namespace TechLoan.Web.Controllers
                 ModelState.AddModelError("", mensaje);
             return View("ConfirmarRegistro", new RegistroConfirmarViewModel { Codigo = modelo.Codigo, Correo = modelo.Correo });
         }
+
+        //paraRecuperar contraseña
+        [HttpGet]
+        public IActionResult Recuperar()
+        {
+            if (User.Identity?.IsAuthenticated == true)
+                return RedirectToAction("Index", "Home");
+            return View(new RecuperarViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Recuperar(RecuperarViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+                return View(modelo);
+            var correo = modelo.Correo.Trim();
+            var (exito, mensaje) = await authApiCliente.SolicitarRecuperacionAsync(new RecuperarSolicitarDto { Correo = correo });
+            if (!exito)
+            {
+                ModelState.AddModelError("", mensaje);
+                return View(modelo);
+            }
+            ViewBag.Aviso = mensaje;
+            return View("ConfirmarRecuperacion", new RecuperarConfirmarViewModel { Correo = correo });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmarRecuperacion(RecuperarConfirmarViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+                return View(modelo);
+            var dto = new RecuperarConfirmarDto
+            {
+                Correo = modelo.Correo,
+                CodigoVerificacion = modelo.CodigoVerificacion.Trim(),
+                ContrasenaNueva = modelo.ContrasenaNueva
+            };
+            var (exito, mensaje) = await authApiCliente.ConfirmarRecuperacionAsync(dto);
+            if (!exito)
+            {
+                ModelState.AddModelError("", mensaje);
+                return View(modelo);
+            }
+            TempData["Mensaje"] = mensaje;
+            return RedirectToAction(nameof(Login));
+        }
     }
 }
