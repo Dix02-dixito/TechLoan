@@ -19,6 +19,8 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ICuentaDatos, CuentaDatos>();
 builder.Services.AddScoped<IUsuarioDatos, UsuarioDatos>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<ICodigoServicio, CodigoServicio>();
+builder.Services.AddScoped<ICorreoServicio, CorreoServicio>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
