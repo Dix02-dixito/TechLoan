@@ -53,5 +53,47 @@ namespace TechLoan.Web.Servicios
                 return (false, "No se pudo conectar con el servicio.");
             }
         }
+
+        public async Task<UsuarioDetalleDto?> ObtenerUsuarioAsync(int id)
+        {
+            try
+            {
+                var respuesta = await _httpClient.GetAsync($"api/Usuarios/{id}");
+                if (!respuesta.IsSuccessStatusCode)
+                    return null;
+                return await respuesta.Content.ReadFromJsonAsync<UsuarioDetalleDto>();
+            }
+            catch (HttpRequestException)
+            {
+                return null;
+            }
+        }
+
+        public async Task<(bool Exito, string Mensaje)> ActualizarUsuarioAsync(int id, UsuarioActualizacionDto modelo)
+        {
+            try
+            {
+                var respuesta = await _httpClient.PutAsJsonAsync($"api/Usuarios/{id}", modelo);
+                return await ApiRespuesta.LeerAsync(respuesta, "Los datos del usuario se actualizaron correctamente.");
+            }
+            catch (HttpRequestException)
+            {
+                return (false, "No se pudo conectar con el servicio.");
+            }
+        }
+
+        public async Task<(bool Exito, string Mensaje)> CambiarEstadoUsuarioAsync(int id, bool activo)
+        {
+            try
+            {
+                var respuesta = await _httpClient.PutAsJsonAsync($"api/Usuarios/{id}/estado",
+                                                                 new CambioEstadoDto { Activo = activo });
+                return await ApiRespuesta.LeerAsync(respuesta, activo ? "El usuario fue activado." : "El usuario fue desactivado.");
+            }
+            catch (HttpRequestException)
+            {
+                return (false, "No se pudo conectar con el servicio.");
+            }
+        }
     }
 }

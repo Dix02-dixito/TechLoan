@@ -108,5 +108,58 @@ namespace TechLoan.Web.Controllers
             TempData["Mensaje"] = mensaje;
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Editar(int id)
+        {
+            var usuario = await usuariosApiCliente.ObtenerUsuarioAsync(id);
+            if (usuario == null)
+                return NotFound();
+            var modelo = new UsuarioEdicionViewModel
+            {
+                IdPersona = usuario.IdPersona,
+                Dni = usuario.Dni,
+                Codigo = usuario.Codigo ?? "—",
+                Rol = (RolUsuario)usuario.TipoPersona,
+                Nombres = usuario.Nombres,
+                Apellidos = usuario.Apellidos,
+                Correo = usuario.CorreoInstitucional
+            };
+            return View(modelo);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Editar(UsuarioEdicionViewModel modelo)
+        {
+            if (!ModelState.IsValid)
+                return View(modelo);
+            var dto = new UsuarioActualizacionDto
+            {
+                Nombres = modelo.Nombres.Trim(),
+                Apellidos = modelo.Apellidos.Trim(),
+                Correo = modelo.Correo.Trim()
+            };
+            var (exito, mensaje) = await usuariosApiCliente.ActualizarUsuarioAsync(modelo.IdPersona, dto);
+            if (!exito)
+            {
+                ModelState.AddModelError("", mensaje);
+                return View(modelo);
+            }
+            TempData["Mensaje"] = mensaje;
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CambiarEstado(int id, bool activo)
+        {
+            var (exito, mensaje) = await usuariosApiCliente.CambiarEstadoUsuarioAsync(id, activo);
+            if (exito)
+                TempData["Mensaje"] = mensaje;
+            else
+                TempData["Error"] = mensaje;
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

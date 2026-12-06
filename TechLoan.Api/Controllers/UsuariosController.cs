@@ -42,5 +42,32 @@ namespace TechLoan.Api.Controllers
                 mensaje = "El encargado se creó correctamente. Deberá cambiar su contraseña al ingresar."
             });
         }
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> ObtenerUsuario(int id)
+        {
+            var usuario = await usuarioDatos.ObtenerUsuarioAsync(id);
+            if (usuario == null)
+                return NotFound(new { mensaje = "No se encontró el usuario solicitado." });
+            return Ok(usuario);
+        }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> ActualizarUsuario(int id, [FromBody] UsuarioActualizacionDto modelo)
+        {
+            await usuarioDatos.ActualizarUsuarioAsync(id, modelo);
+            return NoContent();
+        }
+
+        [HttpPut("{id:int}/estado")]
+        public async Task<IActionResult> CambiarEstadoUsuario(int id, [FromBody] CambioEstadoDto modelo)
+        {
+            // Evita que el administrador se bloquee a sí mismo
+            var idPersonaActual = User.FindFirst("IdPersona")?.Value;
+            if (!modelo.Activo && idPersonaActual == id.ToString())
+                return BadRequest(new { mensaje = "No puedes desactivar tu propia cuenta." });
+            await usuarioDatos.CambiarEstadoUsuarioAsync(id, modelo.Activo);
+            return NoContent();
+        }
     }
 }

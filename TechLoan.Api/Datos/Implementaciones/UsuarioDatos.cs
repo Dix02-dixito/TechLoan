@@ -81,5 +81,55 @@ namespace TechLoan.Api.Datos.Implementaciones
             await reader.ReadAsync();
             return (reader.GetInt32(reader.GetOrdinal("IdPersona")), reader.GetInt32(reader.GetOrdinal("IdCuenta")));
         }
+
+        public async Task<UsuarioDetalleDto?> ObtenerUsuarioAsync(int id)
+        {
+            using var conexion = new SqlConnection(_cadenaConexion);
+            using var comando = new SqlCommand("usp_ObtenerUsuario", conexion);
+            comando.CommandType = CommandType.StoredProcedure;
+            comando.Parameters.Add("@IdPersona", SqlDbType.Int).Value = id;
+            await conexion.OpenAsync();
+            using var reader = await comando.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+            {
+                return new UsuarioDetalleDto
+                {
+                    IdPersona = reader.GetInt32(reader.GetOrdinal("IdPersona")),
+                    Dni = reader.GetString(reader.GetOrdinal("Dni")),
+                    Nombres = reader.GetString(reader.GetOrdinal("Nombres")),
+                    Apellidos = reader.GetString(reader.GetOrdinal("Apellidos")),
+                    CorreoInstitucional = reader.GetString(reader.GetOrdinal("CorreoInstitucional")),
+                    TipoPersona = reader.GetByte(reader.GetOrdinal("TipoPersona")),
+                    Activo = reader.GetBoolean(reader.GetOrdinal("Activo")),
+                    Codigo = reader.IsDBNull(reader.GetOrdinal("Codigo")) ? null : reader.GetString(reader.GetOrdinal("Codigo")),
+                    TieneCuenta = reader.GetBoolean(reader.GetOrdinal("TieneCuenta"))
+                };
+            }
+            return null;
+        }
+
+        public async Task ActualizarUsuarioAsync(int id, UsuarioActualizacionDto modelo)
+        {
+            using var conexion = new SqlConnection(_cadenaConexion);
+            using var comando = new SqlCommand("usp_ActualizarUsuario", conexion);
+            comando.CommandType = CommandType.StoredProcedure;
+            comando.Parameters.Add("@IdPersona", SqlDbType.Int).Value = id;
+            comando.Parameters.Add("@Nombres", SqlDbType.NVarChar, 80).Value = modelo.Nombres;
+            comando.Parameters.Add("@Apellidos", SqlDbType.NVarChar, 80).Value = modelo.Apellidos;
+            comando.Parameters.Add("@Correo", SqlDbType.NVarChar, 120).Value = modelo.Correo;
+            await conexion.OpenAsync();
+            await comando.ExecuteNonQueryAsync();
+        }
+
+        public async Task CambiarEstadoUsuarioAsync(int id, bool activo)
+        {
+            using var conexion = new SqlConnection(_cadenaConexion);
+            using var comando = new SqlCommand("usp_CambiarEstadoUsuario", conexion);
+            comando.CommandType = CommandType.StoredProcedure;
+            comando.Parameters.Add("@IdPersona", SqlDbType.Int).Value = id;
+            comando.Parameters.Add("@Activo", SqlDbType.Bit).Value = activo;
+            await conexion.OpenAsync();
+            await comando.ExecuteNonQueryAsync();
+        }
     }
 }

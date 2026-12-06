@@ -13,6 +13,13 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
     }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
     @if (ViewBag.Error != null)
     {
         <div class="alert alert-danger">@ViewBag.Error</div>
@@ -72,6 +79,7 @@
                     <th>Rol</th>
                     <th>Estado</th>
                     <th>Cuenta</th>
+                    <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -79,6 +87,7 @@
                 {
                     @foreach (var item in Model.Usuarios)
                     {
+                        var accion = item.Activo ? "desactivar" : "activar";
                         <tr>
                             <td>@item.Codigo</td>
                             <td>@item.Dni</td>
@@ -91,13 +100,24 @@
                                 </span>
                             </td>
                             <td>@(item.TieneCuenta ? "Sí" : "No")</td>
+                            <td>
+                                <a asp-action="Editar" asp-route-id="@item.IdPersona" class="btn btn-sm btn-warning">Editar</a>
+                                <form asp-action="CambiarEstado" method="post" class="d-inline"
+                                      onsubmit="return confirm('¿Seguro que deseas @accion a este usuario?');">
+                                    <input type="hidden" name="id" value="@item.IdPersona" />
+                                    <input type="hidden" name="activo" value="@((!item.Activo).ToString().ToLower())" />
+                                    <button type="submit" class="btn btn-sm @(item.Activo ? "btn-outline-danger" : "btn-outline-success")">
+                                        @(item.Activo ? "Desactivar" : "Activar")
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                     }
                 }
                 else
                 {
                     <tr>
-                        <td colspan="7" class="text-center text-muted">
+                        <td colspan="8" class="text-center text-muted">
                             No se encontraron usuarios con los criterios seleccionados.
                         </td>
                     </tr>
