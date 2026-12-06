@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Text;
 using TechLoan.Api.Datos.Implementaciones;
 using TechLoan.Api.Datos.Interfaces;
+using TechLoan.Api.Middleware;
 using TechLoan.Api.Servicios;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +17,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<ICuentaDatos, CuentaDatos>();
+builder.Services.AddScoped<IUsuarioDatos, UsuarioDatos>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 builder.Services
@@ -38,6 +40,8 @@ builder.Services
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+app.UseMiddleware<ManejoErroresMiddleware>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
