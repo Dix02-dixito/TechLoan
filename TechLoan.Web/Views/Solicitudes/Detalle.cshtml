@@ -1,0 +1,214 @@
+﻿@model TechLoan.Web.DTOs.DetalleSolicitudDto
+
+@{
+    ViewData["Title"] = "Detalle de solicitud";
+}
+
+<div class="detalle-solicitud">
+
+    <div class="detalle-solicitud-encabezado">
+        <div>
+            <span class="detalle-solicitud-etiqueta">GESTIÓN DE PRÉSTAMOS</span>
+            <h2>Detalle de solicitud</h2>
+            <p>Consulta la información y el seguimiento de tu solicitud.</p>
+        </div>
+
+        <a asp-controller="Solicitudes" asp-action="Index"
+           class="detalle-solicitud-volver">
+            Volver a mis solicitudes
+        </a>
+    </div>
+
+    <div class="detalle-solicitud-codigo">
+        <div>
+            <span>Código de solicitud</span>
+            <h3>@Model.CodigoSolicitud</h3>
+        </div>
+        <div>
+            <span>Estado</span>
+            <strong>Estado @Model.Estado</strong>
+        </div>
+    </div>
+
+    <div class="detalle-solicitud-grid">
+
+        <section class="detalle-solicitud-tarjeta">
+            <h4>Información del equipo</h4>
+
+            <div class="detalle-solicitud-dato">
+                <span>Equipo solicitado</span>
+                <strong>@Model.Modelo</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Código de inventario</span>
+                <strong>@(Model.CodigoInventario ?? "Pendiente de asignación")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Equipo asignado</span>
+                <strong>@(Model.IdEquipoAsignado?.ToString() ?? "Pendiente")</strong>
+            </div>
+        </section>
+
+        <section class="detalle-solicitud-tarjeta">
+            <h4>Información del solicitante</h4>
+
+            <div class="detalle-solicitud-dato">
+                <span>Solicitante</span>
+                <strong>@Model.Solicitante</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha de registro</span>
+                <strong>@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha de recojo</span>
+                <strong>@Model.RecojoProgramado.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha límite de devolución</span>
+                <strong>@Model.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+        </section>
+
+        <section class="detalle-solicitud-tarjeta detalle-solicitud-completa">
+            <h4>Motivo de la solicitud</h4>
+            <p class="detalle-solicitud-motivo">
+                @Model.Motivo
+            </p>
+        </section>
+
+        <section class="detalle-solicitud-tarjeta">
+            <h4>Información de entrega</h4>
+
+            <div class="detalle-solicitud-dato">
+                <span>Lugar de recojo</span>
+                <strong>@(Model.LugarRecojo ?? "No registrado")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha de entrega real</span>
+                <strong>
+                    @(Model.FechaEntregaReal?.ToString("dd/MM/yyyy HH:mm") ?? "Pendiente")
+                </strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Condición de entrega</span>
+                <strong>@(Model.CondicionEntrega ?? "No registrada")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Accesorios entregados</span>
+                <strong>@(Model.AccesoriosEntrega ?? "No registrados")</strong>
+            </div>
+        </section>
+
+        <section class="detalle-solicitud-tarjeta">
+            <h4>Información de devolución</h4>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha de devolución real</span>
+                <strong>
+                    @(Model.FechaDevolucionReal?.ToString("dd/MM/yyyy HH:mm") ?? "Pendiente")
+                </strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Condición de devolución</span>
+                <strong>@(Model.CondicionDevolucion ?? "No registrada")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Accesorios devueltos</span>
+                <strong>@(Model.AccesoriosDevolucion ?? "No registrados")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Tiempo de atraso</span>
+                <strong>@Model.MinutosAtraso minutos</strong>
+            </div>
+        </section>
+
+        <section class="detalle-solicitud-tarjeta">
+            <h4>Seguimiento</h4>
+
+            <div class="detalle-solicitud-dato">
+                <span>¿Solicitud vencida?</span>
+                <strong>@(Model.EstaVencida ? "Sí" : "No")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>¿Devolución con atraso?</span>
+                <strong>@(Model.DevueltoConAtraso ? "Sí" : "No")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>¿Devolución con incidencia?</span>
+                <strong>@(Model.DevueltoConIncidencia ? "Sí" : "No")</strong>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.MotivoCierre))
+            {
+                <div class="detalle-solicitud-dato">
+                    <span>Motivo de cierre</span>
+                    <strong>@Model.MotivoCierre</strong>
+                </div>
+            }
+        </section>
+
+        @if (Model.Incidencias != null && Model.Incidencias.Any())
+        {
+            <section class="detalle-solicitud-tarjeta detalle-solicitud-completa">
+                <h4>Incidencias y sanciones</h4>
+
+                @foreach (var incidencia in Model.Incidencias)
+                {
+                    <div class="detalle-solicitud-incidencia">
+                        <div class="detalle-solicitud-dato">
+                            <span>Tipo de incidencia</span>
+                            <strong>@incidencia.TipoIncidencia</strong>
+                        </div>
+
+                        <div class="detalle-solicitud-dato">
+                            <span>Observación</span>
+                            <strong>@(incidencia.Observacion ?? "Sin observaciones")</strong>
+                        </div>
+
+                        <div class="detalle-solicitud-dato">
+                            <span>Tipo de sanción</span>
+                            <strong>@(incidencia.TipoSancion?.ToString() ?? "Sin sanción registrada")</strong>
+                        </div>
+
+                        <div class="detalle-solicitud-dato">
+                            <span>Motivo de sanción</span>
+                            <strong>@(incidencia.MotivoSancion ?? "No registrado")</strong>
+                        </div>
+
+                        <div class="detalle-solicitud-dato">
+                            <span>Periodo de sanción</span>
+                            <strong>
+                                @(incidencia.FechaInicio?.ToString("dd/MM/yyyy") ?? "—")
+                                -
+                                @(incidencia.FechaFin?.ToString("dd/MM/yyyy") ?? "—")
+                            </strong>
+                        </div>
+
+                        @if (incidencia.FechaAnulacion.HasValue)
+                        {
+                            <div class="detalle-solicitud-dato">
+                                <span>Fecha de anulación</span>
+                                <strong>@incidencia.FechaAnulacion.Value.ToString("dd/MM/yyyy")</strong>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        }
+
+    </div>
+</div>

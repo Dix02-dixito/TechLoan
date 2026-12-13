@@ -1,0 +1,204 @@
+﻿@model TechLoan.Web.ViewModels.CatalogoViewModel
+
+@{
+    ViewData["Title"] = "Catálogo de equipos";
+}
+
+<div class="catalogo-page">
+
+    <section class="catalogo-encabezado">
+        <div>
+            <span class="catalogo-etiqueta">TECHLOAN / EQUIPOS</span>
+            <h1>Catálogo de equipos</h1>
+            <p>Explora los equipos disponibles y encuentra lo que necesitas.</p>
+        </div>
+
+        <div class="catalogo-total">
+            <span>Equipos encontrados</span>
+            <strong>@Model.Catalogo.TotalRegistros</strong>
+        </div>
+    </section>
+
+    <section class="catalogo-filtros">
+        <form asp-controller="Catalogo" asp-action="Index" method="get">
+
+            <div class="filtro-busqueda">
+                <label for="busqueda">Buscar equipo</label>
+                <input type="text"
+                       id="busqueda"
+                       name="busqueda"
+                       value="@Model.Busqueda"
+                       placeholder="Buscar por nombre o categoría..." />
+            </div>
+
+            <div class="filtro-fecha">
+                <label for="recojo">Fecha de recojo</label>
+                <input type="datetime-local"
+                       id="recojo"
+                       name="recojo"
+                       value="@Model.Recojo?.ToString("yyyy-MM-ddTHH:mm")" />
+            </div>
+
+            <div class="filtro-fecha">
+                <label for="limite">Fecha de devolución</label>
+                <input type="datetime-local"
+                       id="limite"
+                       name="limite"
+                       value="@Model.Limite?.ToString("yyyy-MM-ddTHH:mm")" />
+            </div>
+
+            <button type="submit" class="btn-catalogo-buscar">
+                Buscar equipos
+            </button>
+
+            <a asp-controller="Catalogo"
+               asp-action="Index"
+               class="btn-catalogo-limpiar">
+                Limpiar
+            </a>
+
+        </form>
+    </section>
+
+    @if (!string.IsNullOrEmpty(Model.Mensaje))
+    {
+        <div class="catalogo-mensaje">
+            @Model.Mensaje
+        </div>
+    }
+
+    <section class="catalogo-resultados">
+
+        <div class="catalogo-resultados-titulo">
+            <div>
+                <h2>Equipos disponibles</h2>
+                <p>Selecciona un equipo para conocer sus características.</p>
+            </div>
+
+            <span class="catalogo-contador">
+                @Model.Catalogo.TotalRegistros resultados
+            </span>
+        </div>
+
+        @if (Model.Catalogo.Datos.Count > 0)
+        {
+            <div class="catalogo-grid">
+
+                @foreach (var equipo in Model.Catalogo.Datos)
+                {
+                    <article class="equipo-card">
+
+                        <div class="equipo-imagen">
+                            @if (!string.IsNullOrWhiteSpace(equipo.FotoUrl))
+                            {
+                                <img src="@equipo.FotoUrl"
+                                     alt="@equipo.Nombre"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="equipo-sin-imagen">
+                                    <span>TECHLOAN</span>
+                                    <strong>@equipo.Marca</strong>
+                                </div>
+                            }
+
+                            <span class="equipo-categoria">
+                                @equipo.Categoria
+                            </span>
+                        </div>
+
+                        <div class="equipo-contenido">
+
+                            <span class="equipo-marca">@equipo.Marca</span>
+
+                            <h3>@equipo.Nombre</h3>
+
+                            <p class="equipo-accesorios">
+                                @(string.IsNullOrWhiteSpace(equipo.Accesorios)
+                                    ? "Sin accesorios especificados"
+                                    : equipo.Accesorios)
+                            </p>
+
+                            <div class="equipo-disponibilidad">
+                                <span class="disponibilidad-punto"></span>
+
+                                @if (equipo.UnidadesDisponibles > 0)
+                                {
+                                    <span>@equipo.UnidadesDisponibles unidades disponibles</span>
+                                }
+                                else
+                                {
+                                    <span>Sin disponibilidad actual</span>
+                                }
+                            </div>
+
+                            <div class="equipo-acciones">
+                                @if (equipo.UnidadesDisponibles > 0)
+                                {
+                                    <a asp-controller="Solicitudes"
+                                       asp-action="Crear"
+                                       asp-route-idModelo="@equipo.IdModelo"
+                                       class="btn-equipo-solicitar">
+                                        Solicitar equipo
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button class="btn-equipo-deshabilitado"
+                                            type="button"
+                                            disabled>
+                                        No disponible
+                                    </button>
+                                }
+                            </div>
+
+                        </div>
+                    </article>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="catalogo-vacio">
+                <h3>No encontramos equipos</h3>
+                <p>Prueba modificando tu búsqueda o seleccionando otras fechas.</p>
+            </div>
+        }
+
+        @if (Model.Catalogo.TotalPaginas > 1)
+        {
+            <nav class="catalogo-paginacion">
+
+                @if (Model.Catalogo.Pagina > 1)
+                {
+                    <a asp-action="Index"
+                       asp-route-pagina="@(Model.Catalogo.Pagina - 1)"
+                       asp-route-busqueda="@Model.Busqueda"
+                       asp-route-recojo="@Model.Recojo"
+                       asp-route-limite="@Model.Limite">
+                        Anterior
+                    </a>
+                }
+
+                <span>
+                    Página @Model.Catalogo.Pagina de @Model.Catalogo.TotalPaginas
+                </span>
+
+                @if (Model.Catalogo.Pagina < Model.Catalogo.TotalPaginas)
+                {
+                    <a asp-action="Index"
+                       asp-route-pagina="@(Model.Catalogo.Pagina + 1)"
+                       asp-route-busqueda="@Model.Busqueda"
+                       asp-route-recojo="@Model.Recojo"
+                       asp-route-limite="@Model.Limite">
+                        Siguiente
+                    </a>
+                }
+
+            </nav>
+        }
+
+    </section>
+</div>
