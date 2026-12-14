@@ -10,11 +10,15 @@ namespace TechLoan.Api.Datos.Interfaces
             DateTime? recojo,
             DateTime? limite,
             int pagina,
-            int registrosPorPagina);
+            int registrosPorPagina
+         );
 
         Task<int> ConsultarDisponibilidadAsync(
             int idModelo,
             DateTime recojo,
-            DateTime limite);
+            DateTime limite
+         );
+
+        Task<ModeloEquipoDto?> ObtenerModeloAsync(int idModelo);
     }
 }

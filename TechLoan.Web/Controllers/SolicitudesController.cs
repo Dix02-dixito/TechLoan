@@ -39,21 +39,31 @@ namespace TechLoan.Web.Controllers
             return View(modelo);
         }
 
+
         [HttpGet]
-        public IActionResult Crear(int idModelo)
+        public IActionResult Crear(
+            int idModelo,
+            DateTime? recojo,
+            DateTime? limite)
         {
             if (idModelo <= 0)
                 return RedirectToAction("Index", "Catalogo");
 
+            // Si el usuario viene del catálogo con fechas,
+            // conservamos ese periodo.
+            var fechaRecojo = recojo ?? DateTime.Now.AddHours(1);
+            var fechaDevolucion = limite ?? DateTime.Now.AddDays(1);
+
             var modelo = new RegistrarSolicitudDto
             {
                 IdModelo = idModelo,
-                RecojoProgramado = DateTime.Now.AddHours(1),
-                DevolucionLimite = DateTime.Now.AddDays(1)
+                RecojoProgramado = fechaRecojo,
+                DevolucionLimite = fechaDevolucion
             };
 
             return View(modelo);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]

@@ -1,7 +1,34 @@
-﻿@model TechLoan.Web.DTOs.SolicitudesPaginadasDto
+﻿@using TechLoan.Web.Models
+@model TechLoan.Web.DTOs.SolicitudesPaginadasDto
 
 @{
     ViewData["Title"] = "Mis solicitudes";
+
+    string ObtenerNombreEstado(byte estado) =>
+        (EstadoSolicitud)estado switch
+        {
+            EstadoSolicitud.EnRevision => "En revisión",
+            EstadoSolicitud.Aprobada => "Aprobada",
+            EstadoSolicitud.Entregada => "Entregada",
+            EstadoSolicitud.Devuelta => "Devuelta",
+            EstadoSolicitud.Rechazada => "Rechazada",
+            EstadoSolicitud.Cancelada => "Cancelada",
+            EstadoSolicitud.ReservaAnulada => "Reserva anulada",
+            _ => "Estado desconocido"
+        };
+
+    string ObtenerClaseEstado(byte estado) =>
+        (EstadoSolicitud)estado switch
+        {
+            EstadoSolicitud.EnRevision => "estado-revision",
+            EstadoSolicitud.Aprobada => "estado-aprobada",
+            EstadoSolicitud.Entregada => "estado-entregada",
+            EstadoSolicitud.Devuelta => "estado-devuelta",
+            EstadoSolicitud.Rechazada => "estado-rechazada",
+            EstadoSolicitud.Cancelada => "estado-cancelada",
+            EstadoSolicitud.ReservaAnulada => "estado-anulada",
+            _ => "estado-desconocido"
+        };
 }
 
 <div class="mis-solicitudes-page">
@@ -13,7 +40,8 @@
             <p>Consulta y administra tus solicitudes de préstamo de equipos.</p>
         </div>
 
-        <a asp-controller="Catalogo" asp-action="Index"
+        <a asp-controller="Catalogo"
+           asp-action="Index"
            class="btn-nueva-solicitud">
             Explorar catálogo
         </a>
@@ -34,6 +62,7 @@
     }
 
     <section class="solicitudes-resumen">
+
         <div class="solicitudes-resumen-card">
             <span>Total de solicitudes</span>
             <strong>@Model.TotalRegistros</strong>
@@ -45,37 +74,51 @@
             <strong>@Model.Pagina</strong>
             <small>De @Model.TotalPaginas páginas</small>
         </div>
+
     </section>
 
     <section class="solicitudes-filtros">
+
         <div class="solicitudes-seccion-titulo">
             <h2>Buscar solicitudes</h2>
             <p>Utiliza los filtros para encontrar un registro.</p>
         </div>
 
-        <form asp-controller="Solicitudes" asp-action="Index" method="get">
+        <form asp-controller="Solicitudes"
+              asp-action="Index"
+              method="get">
+
             <div class="solicitudes-filtros-grid">
 
                 <div class="solicitudes-campo">
                     <label for="busqueda">Buscar</label>
-                    <input type="text" id="busqueda" name="busqueda"
+                    <input type="text"
+                           id="busqueda"
+                           name="busqueda"
                            value="@ViewBag.Busqueda"
                            placeholder="Código o nombre del equipo..." />
                 </div>
 
                 <div class="solicitudes-campo">
                     <label for="estado">Estado</label>
+
                     <select id="estado" name="estado">
                         <option value="">Todos los estados</option>
-                        @for (byte i = 1; i <= 7; i++)
+
+                        @foreach (EstadoSolicitud estadoOpcion in Enum.GetValues(typeof(EstadoSolicitud)))
                         {
-                            if (ViewBag.Estado != null && (byte)ViewBag.Estado == i)
+                            if (ViewBag.Estado != null &&
+                                Convert.ToByte(ViewBag.Estado) == (byte)estadoOpcion)
                             {
-                                <option value="@i" selected>Estado @i</option>
+                                <option value="@((byte)estadoOpcion)" selected>
+                                    @ObtenerNombreEstado((byte)estadoOpcion)
+                                </option>
                             }
                             else
                             {
-                                <option value="@i">Estado @i</option>
+                                <option value="@((byte)estadoOpcion)">
+                                    @ObtenerNombreEstado((byte)estadoOpcion)
+                                </option>
                             }
                         }
                     </select>
@@ -83,30 +126,42 @@
 
                 <div class="solicitudes-campo">
                     <label for="desde">Desde</label>
-                    <input type="date" id="desde" name="desde"
+                    <input type="date"
+                           id="desde"
+                           name="desde"
                            value="@(((DateTime?)ViewBag.Desde)?.ToString("yyyy-MM-dd"))" />
                 </div>
 
                 <div class="solicitudes-campo">
                     <label for="hasta">Hasta</label>
-                    <input type="date" id="hasta" name="hasta"
+                    <input type="date"
+                           id="hasta"
+                           name="hasta"
                            value="@(((DateTime?)ViewBag.Hasta)?.ToString("yyyy-MM-dd"))" />
                 </div>
 
             </div>
 
             <div class="solicitudes-filtros-acciones">
-                <a asp-controller="Solicitudes" asp-action="Index"
-                   class="btn-limpiar-filtros">Limpiar filtros</a>
+
+                <a asp-controller="Solicitudes"
+                   asp-action="Index"
+                   class="btn-limpiar-filtros">
+                    Limpiar filtros
+                </a>
 
                 <button type="submit" class="btn-aplicar-filtros">
                     Buscar solicitudes
                 </button>
+
             </div>
+
         </form>
+
     </section>
 
     <section class="solicitudes-tabla-seccion">
+
         <div class="solicitudes-seccion-titulo">
             <h2>Historial de solicitudes</h2>
             <p>Revisa los datos y el estado de cada préstamo.</p>
@@ -115,7 +170,9 @@
         @if (Model.Datos != null && Model.Datos.Count > 0)
         {
             <div class="solicitudes-tabla-contenedor">
+
                 <table class="solicitudes-tabla">
+
                     <thead>
                         <tr>
                             <th>Código</th>
@@ -129,9 +186,11 @@
                     </thead>
 
                     <tbody>
+
                         @foreach (var solicitud in Model.Datos)
                         {
                             <tr>
+
                                 <td>
                                     <strong class="solicitud-codigo">
                                         @solicitud.CodigoSolicitud
@@ -140,38 +199,54 @@
 
                                 <td>
                                     <strong>@solicitud.Modelo</strong>
+
                                     <small class="solicitud-inventario">
                                         @(solicitud.CodigoInventario ?? "Sin equipo asignado")
                                     </small>
                                 </td>
 
-                                <td>@solicitud.FechaRegistro.ToString("dd/MM/yyyy")</td>
-
-                                <td>@solicitud.RecojoProgramado.ToString("dd/MM/yyyy HH:mm")</td>
-
-                                <td>@solicitud.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    @solicitud.FechaRegistro.ToString("dd/MM/yyyy")
+                                </td>
 
                                 <td>
-                                    <span class="solicitud-estado">
-                                        Estado @solicitud.Estado
+                                    @solicitud.RecojoProgramado.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+
+                                <td>
+                                    @solicitud.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+
+                                <td>
+                                    <span class="solicitud-estado @ObtenerClaseEstado(solicitud.Estado)">
+                                        @ObtenerNombreEstado(solicitud.Estado)
                                     </span>
 
                                     @if (solicitud.EstaVencida)
                                     {
-                                        <small class="solicitud-observacion">Vencida</small>
+                                        <small class="solicitud-observacion">
+                                            Vencida
+                                        </small>
                                     }
+
                                     @if (solicitud.DevueltoConAtraso)
                                     {
-                                        <small class="solicitud-observacion">Devuelto con atraso</small>
+                                        <small class="solicitud-observacion">
+                                            Devuelto con atraso
+                                        </small>
                                     }
+
                                     @if (solicitud.DevueltoConIncidencia)
                                     {
-                                        <small class="solicitud-observacion">Con incidencia</small>
+                                        <small class="solicitud-observacion">
+                                            Con incidencia
+                                        </small>
                                     }
                                 </td>
 
                                 <td>
                                     <div class="solicitud-acciones">
+
                                         <a asp-action="Detalle"
                                            asp-route-id="@solicitud.IdSolicitud"
                                            class="btn-solicitud-detalle">
@@ -184,18 +259,27 @@
                                                   asp-route-id="@solicitud.IdSolicitud"
                                                   method="post"
                                                   onsubmit="return confirm('¿Estás seguro de cancelar esta solicitud?');">
+
                                                 @Html.AntiForgeryToken()
-                                                <button type="submit" class="btn-solicitud-cancelar-tabla">
+
+                                                <button type="submit"
+                                                        class="btn-solicitud-cancelar-tabla">
                                                     Cancelar
                                                 </button>
+
                                             </form>
                                         }
+
                                     </div>
                                 </td>
+
                             </tr>
                         }
+
                     </tbody>
+
                 </table>
+
             </div>
         }
         else
@@ -203,6 +287,7 @@
             <div class="solicitudes-vacio">
                 <h3>Aún no tienes solicitudes</h3>
                 <p>Cuando registres una solicitud, aparecerá aquí.</p>
+
                 <a asp-controller="Catalogo" asp-action="Index">
                     Explorar equipos
                 </a>
@@ -212,6 +297,7 @@
         @if (Model.TotalPaginas > 1)
         {
             <nav class="solicitudes-paginacion">
+
                 @if (Model.Pagina > 1)
                 {
                     <a asp-action="Index"
@@ -224,7 +310,9 @@
                     </a>
                 }
 
-                <span>Página @Model.Pagina de @Model.TotalPaginas</span>
+                <span>
+                    Página @Model.Pagina de @Model.TotalPaginas
+                </span>
 
                 @if (Model.Pagina < Model.TotalPaginas)
                 {
@@ -237,7 +325,10 @@
                         Siguiente
                     </a>
                 }
+
             </nav>
         }
+
     </section>
+
 </div>

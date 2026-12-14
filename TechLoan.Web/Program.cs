@@ -17,7 +17,12 @@ builder.Services.AddScoped<AuthApiCliente>();
 builder.Services.AddScoped<UsuariosApiCliente>();
 builder.Services.AddScoped<CuentaApiCliente>();
 builder.Services.AddScoped<CatalogoApiCliente>();
+builder.Services.AddScoped<ModelosApiCliente>();
 builder.Services.AddScoped<SolicitudesApiCliente>();
+builder.Services.AddScoped<PrestamosApiCliente>();
+
+
+builder.Services.AddScoped<DashboardApiCliente>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opciones =>

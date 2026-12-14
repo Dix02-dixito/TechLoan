@@ -69,6 +69,27 @@ namespace TechLoan.Web.Servicios
                 return null;
             }
         }
+
+
+        public async Task<ModeloEquipoDto?> ObtenerDetalleAsync(int idModelo)
+        {
+            try
+            {
+                var respuesta = await _httpClient.GetAsync(
+                    $"api/Catalogo/{idModelo}");
+
+                if (!respuesta.IsSuccessStatusCode)
+                    return null;
+
+                return await respuesta.Content.ReadFromJsonAsync<ModeloEquipoDto>();
+            }
+            catch (HttpRequestException)
+            {
+                return null;
+            }
+        }
+        
+
     }
 
     public class DisponibilidadDto
@@ -77,4 +98,6 @@ namespace TechLoan.Web.Servicios
         public int UnidadesDisponibles { get; set; }
         public bool Disponible { get; set; }
     }
+
+
 }

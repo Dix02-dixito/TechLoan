@@ -89,5 +89,20 @@ namespace TechLoan.Api.Controllers
                 disponible = disponibles > 0
             });
         }
+
+
+        [HttpGet("{idModelo:int}")]
+        public async Task<IActionResult> ObtenerDetalle(int idModelo)
+        {
+            if (idModelo <= 0)
+                return BadRequest(new { mensaje = "El modelo no es válido." });
+
+            var modelo = await catalogoDatos.ObtenerModeloAsync(idModelo);
+
+            if (modelo == null || !modelo.Activo)
+                return NotFound(new { mensaje = "No se encontró el modelo." });
+
+            return Ok(modelo);
+        }
     }
 }

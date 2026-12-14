@@ -1,0 +1,164 @@
+﻿@model TechLoan.Web.DTOs.DashboardUsuarioDto
+
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="dashboard-page">
+
+    <section class="dashboard-welcome">
+        <div>
+            <span class="dashboard-label">TECHLOAN / PANEL DE USUARIO</span>
+            <h1>Bienvenido, @User.Identity?.Name</h1>
+            <p>Consulta tus solicitudes y el estado de tus préstamos tecnológicos.</p>
+        </div>
+        <a asp-controller="Catalogo" asp-action="Index" class="dashboard-btn">
+            Explorar equipos
+        </a>
+    </section>
+
+    @if (ViewBag.Mensaje != null)
+    {
+        <div class="dashboard-alerta">
+            @ViewBag.Mensaje
+        </div>
+    }
+    else
+    {
+        <section class="dashboard-resumen">
+
+            <article class="resumen-card">
+                <span>Solicitudes en revisión</span>
+                <strong>@Model.EnRevision</strong>
+                <small>Pendientes de aprobación</small>
+            </article>
+
+            <article class="resumen-card">
+                <span>Equipos por recoger</span>
+                <strong>@Model.PorRecoger</strong>
+                <small>Solicitudes aprobadas</small>
+            </article>
+
+            <article class="resumen-card">
+                <span>Préstamos activos</span>
+                <strong>@Model.PrestamosActivos</strong>
+                <small>Equipos bajo tu responsabilidad</small>
+            </article>
+
+        </section>
+
+        @if (Model.Avisos.Any())
+        {
+            <section class="dashboard-avisos">
+                <h2>Avisos importantes</h2>
+
+                @foreach (var aviso in Model.Avisos)
+                {
+                    <article class="aviso-card">
+                        <div>
+                            <strong>@aviso.Motivo</strong>
+                            <p>@aviso.Detalle</p>
+
+                            @if (aviso.HastaCuando.HasValue)
+                            {
+                                <small>
+                                    Disponible nuevamente desde:
+                                    @aviso.HastaCuando.Value.ToString("dd/MM/yyyy HH:mm")
+                                </small>
+                            }
+                        </div>
+                    </article>
+                }
+            </section>
+        }
+
+        <section class="dashboard-solicitudes">
+            <div class="dashboard-section-title">
+                <div>
+                    <h2>Mis solicitudes recientes</h2>
+                    <p>Consulta el estado de tus últimos trámites.</p>
+                </div>
+
+                <a asp-controller="Solicitudes" asp-action="Index">
+                    Ver todas
+                </a>
+            </div>
+
+            @if (Model.Solicitudes.Any())
+            {
+                <div class="table-responsive">
+                    <table class="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Equipo</th>
+                                <th>Recojo</th>
+                                <th>Devolución</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var solicitud in Model.Solicitudes)
+                            {
+                                <tr>
+                                    <td>@solicitud.CodigoSolicitud</td>
+                                    <td>@solicitud.Modelo</td>
+                                    <td>@solicitud.RecojoProgramado.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>@solicitud.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        @if (solicitud.EstaVencida)
+                                        {
+                                            <span class="estado-vencido">Vencido</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="estado-normal">
+                                                @switch (solicitud.Estado)
+                                                {
+                                                    case 1:
+                                                        @:En revisión
+                                                        break;
+                                                    case 2:
+                                                        @:Aprobada
+                                                        break;
+                                                    case 3:
+                                                        @:Préstamo activo
+                                                        break;
+                                                    case 4:
+                                                        @:Devuelto
+                                                        break;
+                                                    case 5:
+                                                        @:Rechazada
+                                                        break;
+                                                    case 6:
+                                                        @:Cancelada
+                                                        break;
+                                                    case 7:
+                                                        @:Préstamo vencido
+                                                        break;
+                                                    default:
+                                                        @:Estado desconocido
+                                                        break;
+                                                }
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="dashboard-vacio">
+                    <h3>Aún no tienes solicitudes</h3>
+                    <p>Cuando solicites un equipo, podrás consultar aquí su estado.</p>
+                    <a asp-controller="Catalogo" asp-action="Index">
+                        Explorar catálogo
+                    </a>
+                </div>
+            }
+        </section>
+    }
+</div>

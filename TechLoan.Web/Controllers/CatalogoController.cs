@@ -46,6 +46,24 @@ namespace TechLoan.Web.Controllers
             modelo.Catalogo = resultado;
 
             return View(modelo);
+
+
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Detalle(int id)
+        {
+            if (id <= 0)
+                return RedirectToAction(nameof(Index));
+
+            var modelo = await catalogoApiCliente.ObtenerDetalleAsync(id);
+
+            if (modelo == null)
+                return NotFound();
+
+            return View(modelo);
+        }
+
+
     }
 }

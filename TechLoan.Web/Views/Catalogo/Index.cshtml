@@ -133,12 +133,23 @@
                                 }
                             </div>
 
+                            
                             <div class="equipo-acciones">
+
+                                <a asp-controller="Catalogo"
+                                   asp-action="Detalle"
+                                   asp-route-id="@equipo.IdModelo"
+                                   class="btn-equipo-detalle">
+                                    Información del producto
+                                </a>
+
                                 @if (equipo.UnidadesDisponibles > 0)
                                 {
                                     <a asp-controller="Solicitudes"
                                        asp-action="Crear"
                                        asp-route-idModelo="@equipo.IdModelo"
+                                       asp-route-recojo="@Model.Recojo?.ToString("yyyy-MM-ddTHH:mm:ss")"
+                                       asp-route-limite="@Model.Limite?.ToString("yyyy-MM-ddTHH:mm:ss")"
                                        class="btn-equipo-solicitar">
                                         Solicitar equipo
                                     </a>
@@ -151,7 +162,9 @@
                                         No disponible
                                     </button>
                                 }
+
                             </div>
+
 
                         </div>
                     </article>
