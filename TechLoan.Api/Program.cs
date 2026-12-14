@@ -6,6 +6,8 @@ using TechLoan.Api.Datos.Implementaciones;
 using TechLoan.Api.Datos.Interfaces;
 using TechLoan.Api.Middleware;
 using TechLoan.Api.Servicios;
+using Microsoft.OpenApi.Models;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,13 +16,44 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer",
+        new OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            In = ParameterLocation.Header,
+            Description = "Ingrese su token JWT"
+        });
+
+    options.AddSecurityRequirement(
+        new OpenApiSecurityRequirement
+        {
+            {
+                new OpenApiSecurityScheme
+                {
+                    Reference = new OpenApiReference
+                    {
+                        Type = ReferenceType.SecurityScheme,
+                        Id = "Bearer"
+                    }
+                },
+                Array.Empty<string>()
+            }
+        });
+});
 
 builder.Services.AddScoped<ICuentaDatos, CuentaDatos>();
 builder.Services.AddScoped<IUsuarioDatos, UsuarioDatos>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICodigoServicio, CodigoServicio>();
 builder.Services.AddScoped<ICorreoServicio, CorreoServicio>();
+builder.Services.AddScoped<IDevolucionDatos, DevolucionDatos>();
+
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
