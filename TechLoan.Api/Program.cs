@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
@@ -18,10 +18,16 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<ICuentaDatos, CuentaDatos>();
 builder.Services.AddScoped<IUsuarioDatos, UsuarioDatos>();
+builder.Services.AddScoped<ICategoriaDatos, CategoriaDatos>();
+builder.Services.AddScoped<IModeloDatos, ModeloDatos>();
+builder.Services.AddScoped<ICatalogoDatos, CatalogoDatos>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICodigoServicio, CodigoServicio>();
 builder.Services.AddScoped<ICorreoServicio, CorreoServicio>();
 
+builder.Services.AddScoped<ISolicitudDatos, SolicitudDatos>();
+
+builder.Services.AddScoped<IDashboardUsuarioDatos, DashboardUsuarioDatos>();
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opciones =>
