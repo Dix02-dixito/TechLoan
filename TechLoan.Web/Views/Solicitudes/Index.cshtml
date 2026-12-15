@@ -1,0 +1,411 @@
+﻿@using TechLoan.Web.Models
+@model TechLoan.Web.DTOs.SolicitudesPaginadasDto
+
+@{
+    ViewData["Title"] = "Mis solicitudes";
+
+    string ObtenerNombreEstado(byte estado) =>
+        (EstadoSolicitud)estado switch
+        {
+            EstadoSolicitud.EnRevision => "En revisión",
+            EstadoSolicitud.Aprobada => "Aprobada",
+            EstadoSolicitud.Entregada => "Entregada",
+            EstadoSolicitud.Devuelta => "Devuelta",
+            EstadoSolicitud.Rechazada => "Rechazada",
+            EstadoSolicitud.Cancelada => "Cancelada",
+            EstadoSolicitud.ReservaAnulada => "Reserva anulada",
+            _ => "Estado desconocido"
+        };
+
+    string ObtenerClaseEstado(byte estado) =>
+        (EstadoSolicitud)estado switch
+        {
+            EstadoSolicitud.EnRevision => "estado-revision",
+            EstadoSolicitud.Aprobada => "estado-aprobada",
+            EstadoSolicitud.Entregada => "estado-entregada",
+            EstadoSolicitud.Devuelta => "estado-devuelta",
+            EstadoSolicitud.Rechazada => "estado-rechazada",
+            EstadoSolicitud.Cancelada => "estado-cancelada",
+            EstadoSolicitud.ReservaAnulada => "estado-anulada",
+            _ => "estado-desconocido"
+        };
+}
+
+<div class="mis-solicitudes-page">
+
+    <!-- ENCABEZADO -->
+    <section class="solicitudes-encabezado">
+        <div>
+            <span class="solicitudes-etiqueta">
+                <i class="bi bi-clipboard-check"></i>
+                TECHLOAN / MI ACTIVIDAD
+            </span>
+
+            <h1>Mis solicitudes</h1>
+            <p>Consulta y administra tus solicitudes de préstamo de equipos.</p>
+        </div>
+
+        <a asp-controller="Catalogo"
+           asp-action="Index"
+           class="btn-nueva-solicitud">
+            <i class="bi bi-plus-circle"></i>
+            Explorar catálogo
+        </a>
+    </section>
+
+    <!-- MENSAJES -->
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="solicitudes-alerta solicitudes-alerta-exito">
+            <i class="bi bi-check-circle-fill"></i>
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="solicitudes-alerta solicitudes-alerta-error">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- RESUMEN -->
+    <section class="solicitudes-resumen">
+
+        <div class="solicitudes-resumen-card">
+            <div class="solicitudes-resumen-icono resumen-icono-total">
+                <i class="bi bi-folder2-open"></i>
+            </div>
+
+            <div>
+                <span>Total de solicitudes</span>
+                <strong>@Model.TotalRegistros</strong>
+                <small>Registros encontrados</small>
+            </div>
+        </div>
+
+        <div class="solicitudes-resumen-card">
+            <div class="solicitudes-resumen-icono resumen-icono-pagina">
+                <i class="bi bi-journals"></i>
+            </div>
+
+            <div>
+                <span>Página actual</span>
+                <strong>@Model.Pagina</strong>
+                <small>De @Model.TotalPaginas páginas</small>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- FILTROS -->
+    <section class="solicitudes-filtros">
+
+        <div class="solicitudes-seccion-titulo">
+            <div class="solicitudes-titulo-icono">
+                <i class="bi bi-funnel"></i>
+            </div>
+
+            <div>
+                <h2>Buscar solicitudes</h2>
+                <p>Utiliza los filtros para encontrar un registro.</p>
+            </div>
+        </div>
+
+        <form asp-controller="Solicitudes"
+              asp-action="Index"
+              method="get">
+
+            <div class="solicitudes-filtros-grid">
+
+                <div class="solicitudes-campo">
+                    <label for="busqueda">
+                        <i class="bi bi-search"></i>
+                        Buscar
+                    </label>
+
+                    <input type="text"
+                           id="busqueda"
+                           name="busqueda"
+                           value="@ViewBag.Busqueda"
+                           placeholder="Código o nombre del equipo..." />
+                </div>
+
+                <div class="solicitudes-campo">
+                    <label for="estado">
+                        <i class="bi bi-tag"></i>
+                        Estado
+                    </label>
+
+                    <select id="estado" name="estado">
+                        <option value="">Todos los estados</option>
+
+                        @foreach (EstadoSolicitud estadoOpcion in Enum.GetValues(typeof(EstadoSolicitud)))
+                        {
+                            if (ViewBag.Estado != null &&
+                                Convert.ToByte(ViewBag.Estado) == (byte)estadoOpcion)
+                            {
+                                <option value="@((byte)estadoOpcion)" selected>
+                                    @ObtenerNombreEstado((byte)estadoOpcion)
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@((byte)estadoOpcion)">
+                                    @ObtenerNombreEstado((byte)estadoOpcion)
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="solicitudes-campo">
+                    <label for="desde">
+                        <i class="bi bi-calendar-event"></i>
+                        Desde
+                    </label>
+
+                    <input type="date"
+                           id="desde"
+                           name="desde"
+                           value="@(((DateTime?)ViewBag.Desde)?.ToString("yyyy-MM-dd"))" />
+                </div>
+
+                <div class="solicitudes-campo">
+                    <label for="hasta">
+                        <i class="bi bi-calendar-check"></i>
+                        Hasta
+                    </label>
+
+                    <input type="date"
+                           id="hasta"
+                           name="hasta"
+                           value="@(((DateTime?)ViewBag.Hasta)?.ToString("yyyy-MM-dd"))" />
+                </div>
+
+            </div>
+
+            <div class="solicitudes-filtros-acciones">
+
+                <a asp-controller="Solicitudes"
+                   asp-action="Index"
+                   class="btn-limpiar-filtros">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Limpiar filtros
+                </a>
+
+                <button type="submit" class="btn-aplicar-filtros">
+                    <i class="bi bi-search"></i>
+                    Buscar solicitudes
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- HISTORIAL -->
+    <section class="solicitudes-tabla-seccion">
+
+        <div class="solicitudes-seccion-titulo solicitudes-historial-titulo">
+            <div class="solicitudes-titulo-icono">
+                <i class="bi bi-list-ul"></i>
+            </div>
+
+            <div>
+                <h2>Historial de solicitudes</h2>
+                <p>Revisa los datos y el estado de cada préstamo.</p>
+            </div>
+        </div>
+
+        @if (Model.Datos != null && Model.Datos.Count > 0)
+        {
+            <div class="solicitudes-tabla-contenedor">
+
+                <table class="solicitudes-tabla">
+
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Equipo</th>
+                            <th>Registro</th>
+                            <th>Recojo</th>
+                            <th>Devolución</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var solicitud in Model.Datos)
+                        {
+                            <tr>
+
+                                <td>
+                                    <strong class="solicitud-codigo">
+                                        @solicitud.CodigoSolicitud
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <div class="solicitud-equipo-info">
+                                        <strong>@solicitud.Modelo</strong>
+
+                                        <small class="solicitud-inventario">
+                                            <i class="bi bi-upc"></i>
+                                            @(solicitud.CodigoInventario ?? "Sin equipo asignado")
+                                        </small>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="solicitud-fecha">
+                                        @solicitud.FechaRegistro.ToString("dd/MM/yyyy")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="solicitud-fecha">
+                                        @solicitud.RecojoProgramado.ToString("dd/MM/yyyy HH:mm")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="solicitud-fecha">
+                                        @solicitud.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="solicitud-estado-contenedor">
+                                        <span class="solicitud-estado @ObtenerClaseEstado(solicitud.Estado)">
+                                            @ObtenerNombreEstado(solicitud.Estado)
+                                        </span>
+
+                                        @if (solicitud.EstaVencida)
+                                        {
+                                            <small class="solicitud-observacion">
+                                                <i class="bi bi-clock-history"></i>
+                                                Vencida
+                                            </small>
+                                        }
+
+                                        @if (solicitud.DevueltoConAtraso)
+                                        {
+                                            <small class="solicitud-observacion">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                                Devuelto con atraso
+                                            </small>
+                                        }
+
+                                        @if (solicitud.DevueltoConIncidencia)
+                                        {
+                                            <small class="solicitud-observacion">
+                                                <i class="bi bi-exclamation-triangle"></i>
+                                                Con incidencia
+                                            </small>
+                                        }
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="solicitud-acciones">
+
+                                        <a asp-action="Detalle"
+                                           asp-route-id="@solicitud.IdSolicitud"
+                                           class="btn-solicitud-detalle">
+                                            <i class="bi bi-eye"></i>
+                                            Ver detalle
+                                        </a>
+
+                                        @if (solicitud.Estado == 1)
+                                        {
+                                            <form asp-action="Cancelar"
+                                                  asp-route-id="@solicitud.IdSolicitud"
+                                                  method="post"
+                                                  onsubmit="return confirm('¿Estás seguro de cancelar esta solicitud?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="btn-solicitud-cancelar-tabla">
+                                                    <i class="bi bi-x-circle"></i>
+                                                    Cancelar
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <div class="solicitudes-vacio">
+                <div class="solicitudes-vacio-icono">
+                    <i class="bi bi-inbox"></i>
+                </div>
+
+                <h3>Aún no tienes solicitudes</h3>
+                <p>Cuando registres una solicitud, aparecerá aquí.</p>
+
+                <a asp-controller="Catalogo" asp-action="Index">
+                    <i class="bi bi-grid"></i>
+                    Explorar equipos
+                </a>
+            </div>
+        }
+
+        <!-- PAGINACIÓN -->
+        @if (Model.TotalPaginas > 1)
+        {
+            <nav class="solicitudes-paginacion">
+
+                @if (Model.Pagina > 1)
+                {
+                    <a asp-action="Index"
+                       asp-route-pagina="@(Model.Pagina - 1)"
+                       asp-route-busqueda="@ViewBag.Busqueda"
+                       asp-route-estado="@ViewBag.Estado"
+                       asp-route-desde="@ViewBag.Desde"
+                       asp-route-hasta="@ViewBag.Hasta">
+                        <i class="bi bi-chevron-left"></i>
+                        Anterior
+                    </a>
+                }
+
+                <span>
+                    Página @Model.Pagina de @Model.TotalPaginas
+                </span>
+
+                @if (Model.Pagina < Model.TotalPaginas)
+                {
+                    <a asp-action="Index"
+                       asp-route-pagina="@(Model.Pagina + 1)"
+                       asp-route-busqueda="@ViewBag.Busqueda"
+                       asp-route-estado="@ViewBag.Estado"
+                       asp-route-desde="@ViewBag.Desde"
+                       asp-route-hasta="@ViewBag.Hasta">
+                        Siguiente
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                }
+
+            </nav>
+        }
+
+    </section>
+
+</div>

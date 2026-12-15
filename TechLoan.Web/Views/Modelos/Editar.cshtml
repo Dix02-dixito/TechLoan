@@ -1,0 +1,223 @@
+﻿@model TechLoan.Web.DTOs.ModeloEquipoDto
+@using TechLoan.Web.DTOs
+
+@{
+    ViewData["Title"] = "Editar modelo";
+    var categorias = ViewBag.Categorias as List<CategoriaDto> ?? new List<CategoriaDto>();
+}
+
+<div class="model-create-page">
+
+    <div class="model-create-heading">
+        <a asp-action="Index" class="model-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Volver a modelos
+        </a>
+
+        <div class="model-heading-content">
+            <div>
+                <span class="model-eyebrow">GESTIÓN DE INVENTARIO</span>
+                <h2>Editar modelo</h2>
+                <p>Actualiza la información del modelo seleccionado y administra sus unidades.</p>
+            </div>
+
+            <div class="model-heading-icon edit">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+        </div>
+    </div>
+
+    <form id="editarModelo"
+          asp-action="Editar"
+          asp-route-id="@Model.IdModelo"
+          method="post"
+          class="model-create-form">
+
+        <input asp-for="UnidadesOriginales" type="hidden" />
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="IdModelo" type="hidden" />
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="model-form-section">
+
+            <div class="model-form-section-heading">
+                <div class="model-section-icon">
+                    <i class="bi bi-info-circle"></i>
+                </div>
+                <div>
+                    <h3>Información del modelo</h3>
+                    <p>Modifica los datos generales del equipo tecnológico.</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <label asp-for="Nombre" class="model-form-label">
+                        Nombre del modelo
+                    </label>
+
+                    <div class="model-input-wrapper">
+                        <i class="bi bi-laptop"></i>
+                        <input asp-for="Nombre"
+                               class="form-control model-form-control"
+                               maxlength="100"
+                               required />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Marca" class="model-form-label">
+                        Marca
+                    </label>
+
+                    <div class="model-input-wrapper">
+                        <i class="bi bi-tag"></i>
+                        <input asp-for="Marca"
+                               class="form-control model-form-control"
+                               maxlength="50"
+                               required />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="IdCategoria" class="model-form-label">
+                        Categoría
+                    </label>
+
+                    <div class="model-input-wrapper">
+                        <i class="bi bi-grid"></i>
+                        <select asp-for="IdCategoria" class="form-select model-form-control" required>
+                            <option value="">Selecciona una categoría</option>
+
+                            @foreach (var categoria in categorias)
+                            {
+                                <option value="@categoria.IdCategoria">
+                                    @categoria.Nombre
+                                </option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="FotoUrl" class="model-form-label">
+                        URL de la fotografía
+                    </label>
+
+                    <div class="model-input-wrapper">
+                        <i class="bi bi-image"></i>
+                        <input asp-for="FotoUrl"
+                               class="form-control model-form-control"
+                               maxlength="300" />
+                    </div>
+
+                    <small class="model-field-help">
+                        Dirección de la imagen representativa del modelo.
+                    </small>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="model-form-divider"></div>
+
+        <div class="model-form-section">
+
+            <div class="model-form-section-heading">
+                <div class="model-section-icon inventory">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <div>
+                    <h3>Información de inventario</h3>
+                    <p>Actualiza las unidades y los accesorios del modelo.</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <label asp-for="Unidades" class="model-form-label">
+                        Unidades
+                    </label>
+
+                    <div class="model-input-wrapper">
+                        <i class="bi bi-boxes"></i>
+                        <input asp-for="Unidades"
+                               type="number"
+                               min="0"
+                               step="1"
+                               required
+                               class="form-control model-form-control"
+                               aria-describedby="ayudaUnidades" />
+                    </div>
+
+                    <div id="ayudaUnidades" class="model-field-help model-inventory-warning">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Total sin bajas, incluido el equipo en mantenimiento.
+                        Al reducirlo se darán de baja las unidades operativas
+                        libres más recientes.
+                    </div>
+
+                    <span asp-validation-for="Unidades" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-8">
+                    <label asp-for="Accesorios" class="model-form-label">
+                        Accesorios incluidos
+                    </label>
+
+                    <div class="model-textarea-wrapper">
+                        <i class="bi bi-paperclip"></i>
+                        <textarea asp-for="Accesorios"
+                                  class="form-control model-form-textarea"
+                                  maxlength="300"
+                                  rows="3"></textarea>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="model-form-footer">
+            <div class="model-footer-note">
+                <i class="bi bi-shield-check"></i>
+                Revisa los cambios antes de guardarlos.
+            </div>
+
+            <div class="model-form-actions">
+                <a asp-action="Index" class="model-cancel-button">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="model-submit-button">
+                    <i class="bi bi-check2-circle"></i>
+                    Guardar cambios
+                </button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const formularioModelo = document.getElementById("editarModelo");
+
+        if (formularioModelo instanceof HTMLFormElement) {
+            formularioModelo.addEventListener("submit", (evento) => {
+                const datos = new FormData(formularioModelo);
+                const bajas = Number(datos.get("UnidadesOriginales")) - Number(datos.get("Unidades"));
+
+                if (bajas > 0 && !window.confirm("Unidades que se darán de baja permanentemente: " + bajas + ". ¿Continuar?")) {
+                    evento.preventDefault();
+                }
+            });
+        }
+    </script>
+}
