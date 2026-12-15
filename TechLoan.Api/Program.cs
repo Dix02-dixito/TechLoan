@@ -24,8 +24,8 @@ builder.Services.AddScoped<ICatalogoDatos, CatalogoDatos>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICodigoServicio, CodigoServicio>();
 builder.Services.AddScoped<ICorreoServicio, CorreoServicio>();
-
 builder.Services.AddScoped<ISolicitudDatos, SolicitudDatos>();
+builder.Services.AddScoped<IPrestamoDatos, PrestamoDatos>();
 
 builder.Services.AddScoped<IDashboardUsuarioDatos, DashboardUsuarioDatos>();
 builder.Services

@@ -11,39 +11,56 @@
 
 <div class="historial-page">
 
+    <!-- ENCABEZADO -->
     <section class="historial-encabezado">
         <div>
-            <span class="historial-etiqueta">TECHLOAN / MI ACTIVIDAD</span>
+            <span class="historial-etiqueta">
+                <i class="bi bi-clock-history"></i>
+                TECHLOAN / MI ACTIVIDAD
+            </span>
+
             <h1>Mi historial</h1>
-            <p>Consulta tus solicitudes y revisa los préstamos que has realizado.</p>
+
+            <p>
+                Consulta tus solicitudes y revisa los préstamos que has realizado.
+            </p>
         </div>
 
-        <a asp-controller="Catalogo" asp-action="Index"
+        <a asp-controller="Catalogo"
+           asp-action="Index"
            class="historial-btn-catalogo">
+            <i class="bi bi-laptop"></i>
             Explorar catálogo
+            <i class="bi bi-arrow-up-right"></i>
         </a>
     </section>
 
+    <!-- MENSAJES -->
     @if (TempData["ErrorSolicitudes"] != null)
     {
         <div class="historial-alerta">
-            @TempData["ErrorSolicitudes"]
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@TempData["ErrorSolicitudes"]</span>
         </div>
     }
 
     @if (TempData["ErrorPrestamos"] != null)
     {
         <div class="historial-alerta">
-            @TempData["ErrorPrestamos"]
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@TempData["ErrorPrestamos"]</span>
         </div>
     }
 
+    <!-- RESUMEN -->
     <section class="historial-resumen">
+
         <article class="historial-resumen-card">
             <div class="historial-icono historial-icono-solicitudes">
                 <i class="bi bi-file-earmark-text"></i>
             </div>
-            <div>
+
+            <div class="historial-resumen-info">
                 <span>Solicitudes registradas</span>
                 <strong>@totalSolicitudes</strong>
                 <small>Solicitudes realizadas</small>
@@ -54,7 +71,8 @@
             <div class="historial-icono historial-icono-prestamos">
                 <i class="bi bi-laptop"></i>
             </div>
-            <div>
+
+            <div class="historial-resumen-info">
                 <span>Préstamos realizados</span>
                 <strong>@totalPrestamos</strong>
                 <small>Equipos entregados</small>
@@ -65,21 +83,35 @@
             <div class="historial-icono historial-icono-devueltos">
                 <i class="bi bi-check-circle"></i>
             </div>
-            <div>
+
+            <div class="historial-resumen-info">
                 <span>Préstamos devueltos</span>
                 <strong>@prestamosDevueltos</strong>
                 <small>Devoluciones registradas</small>
             </div>
         </article>
+
     </section>
 
+    <!-- SOLICITUDES -->
     <section class="historial-seccion">
+
         <div class="historial-titulo-seccion">
-            <div>
-                <h2>Mis solicitudes</h2>
-                <p>Registros de las solicitudes que has enviado.</p>
+            <div class="historial-titulo-contenido">
+                <div class="historial-titulo-icono">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+
+                <div>
+                    <h2>Mis solicitudes</h2>
+                    <p>Registros de las solicitudes que has enviado.</p>
+                </div>
             </div>
-            <span class="historial-contador">@totalSolicitudes registros</span>
+
+            <span class="historial-contador">
+                <i class="bi bi-list-ul"></i>
+                @totalSolicitudes registros
+            </span>
         </div>
 
         @if (Model.Solicitudes != null && Model.Solicitudes.Count > 0)
@@ -95,6 +127,7 @@
                             <th>Detalle</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @foreach (var solicitud in Model.Solicitudes
                             .OrderByDescending(s => s.FechaRegistro))
@@ -105,13 +138,21 @@
                                         @solicitud.CodigoSolicitud
                                     </strong>
                                 </td>
+
                                 <td>
                                     <strong>@solicitud.Modelo</strong>
                                     <small>
                                         @(solicitud.CodigoInventario ?? "Sin equipo asignado")
                                     </small>
                                 </td>
-                                <td>@solicitud.FechaRegistro.ToString("dd/MM/yyyy")</td>
+
+                                <td>
+                                    <span class="historial-fecha">
+                                        <i class="bi bi-calendar3"></i>
+                                        @solicitud.FechaRegistro.ToString("dd/MM/yyyy")
+                                    </span>
+                                </td>
+
                                 <td>
                                     <span class="historial-estado">
                                         Estado @solicitud.Estado
@@ -119,23 +160,36 @@
 
                                     @if (solicitud.EstaVencida)
                                     {
-                                        <small class="historial-observacion">Vencida</small>
+                                        <small class="historial-observacion">
+                                            <i class="bi bi-exclamation-circle"></i>
+                                            Vencida
+                                        </small>
                                     }
+
                                     @if (solicitud.DevueltoConAtraso)
                                     {
-                                        <small class="historial-observacion">Devuelto con atraso</small>
+                                        <small class="historial-observacion">
+                                            <i class="bi bi-clock-history"></i>
+                                            Devuelto con atraso
+                                        </small>
                                     }
+
                                     @if (solicitud.DevueltoConIncidencia)
                                     {
-                                        <small class="historial-observacion">Con incidencia</small>
+                                        <small class="historial-observacion">
+                                            <i class="bi bi-exclamation-triangle"></i>
+                                            Con incidencia
+                                        </small>
                                     }
                                 </td>
+
                                 <td>
                                     <a asp-controller="Solicitudes"
                                        asp-action="Detalle"
                                        asp-route-id="@solicitud.IdSolicitud"
                                        class="historial-btn-detalle">
                                         Ver detalle
+                                        <i class="bi bi-arrow-right"></i>
                                     </a>
                                 </td>
                             </tr>
@@ -147,20 +201,40 @@
         else
         {
             <div class="historial-vacio">
-                <i class="bi bi-inbox"></i>
+                <div class="historial-vacio-icono">
+                    <i class="bi bi-inbox"></i>
+                </div>
+
                 <h3>No tienes solicitudes registradas</h3>
-                <p>Cuando envíes una solicitud de préstamo, aparecerá en esta sección.</p>
+
+                <p>
+                    Cuando envíes una solicitud de préstamo,
+                    aparecerá en esta sección.
+                </p>
             </div>
         }
+
     </section>
 
+    <!-- PRÉSTAMOS -->
     <section class="historial-seccion">
+
         <div class="historial-titulo-seccion">
-            <div>
-                <h2>Mis préstamos</h2>
-                <p>Equipos que te fueron entregados y su situación actual.</p>
+            <div class="historial-titulo-contenido">
+                <div class="historial-titulo-icono historial-titulo-icono-prestamo">
+                    <i class="bi bi-laptop"></i>
+                </div>
+
+                <div>
+                    <h2>Mis préstamos</h2>
+                    <p>Equipos que te fueron entregados y su situación actual.</p>
+                </div>
             </div>
-            <span class="historial-contador">@totalPrestamos registros</span>
+
+            <span class="historial-contador">
+                <i class="bi bi-list-ul"></i>
+                @totalPrestamos registros
+            </span>
         </div>
 
         @if (Model.Prestamos != null && Model.Prestamos.Count > 0)
@@ -177,6 +251,7 @@
                             <th>Detalle</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @foreach (var prestamo in Model.Prestamos
                             .OrderByDescending(p => p.FechaEntregaReal))
@@ -187,18 +262,28 @@
                                         @prestamo.CodigoSolicitud
                                     </strong>
                                 </td>
+
                                 <td>
                                     <strong>@prestamo.Modelo</strong>
                                     <small>
                                         @(prestamo.CodigoInventario ?? "Sin código de inventario")
                                     </small>
                                 </td>
+
                                 <td>
-                                    @prestamo.FechaEntregaReal.ToString("dd/MM/yyyy")
+                                    <span class="historial-fecha">
+                                        <i class="bi bi-calendar-check"></i>
+                                        @prestamo.FechaEntregaReal.ToString("dd/MM/yyyy")
+                                    </span>
                                 </td>
+
                                 <td>
-                                    @prestamo.DevolucionLimite.ToString("dd/MM/yyyy")
+                                    <span class="historial-fecha">
+                                        <i class="bi bi-calendar-event"></i>
+                                        @prestamo.DevolucionLimite.ToString("dd/MM/yyyy")
+                                    </span>
                                 </td>
+
                                 <td>
                                     <span class="historial-estado">
                                         @prestamo.EstadoPrestamo
@@ -206,15 +291,20 @@
 
                                     @if (prestamo.EstaVencido)
                                     {
-                                        <small class="historial-observacion">Vencido</small>
+                                        <small class="historial-observacion">
+                                            <i class="bi bi-exclamation-circle"></i>
+                                            Vencido
+                                        </small>
                                     }
                                 </td>
+
                                 <td>
                                     <a asp-controller="Solicitudes"
                                        asp-action="Detalle"
                                        asp-route-id="@prestamo.IdSolicitud"
                                        class="historial-btn-detalle">
                                         Ver detalle
+                                        <i class="bi bi-arrow-right"></i>
                                     </a>
                                 </td>
                             </tr>
@@ -226,11 +316,19 @@
         else
         {
             <div class="historial-vacio">
-                <i class="bi bi-laptop"></i>
+                <div class="historial-vacio-icono historial-vacio-icono-prestamo">
+                    <i class="bi bi-laptop"></i>
+                </div>
+
                 <h3>Aún no tienes préstamos</h3>
-                <p>Cuando una solicitud sea aprobada y el equipo sea entregado, aparecerá aquí.</p>
+
+                <p>
+                    Cuando una solicitud sea aprobada y el equipo
+                    sea entregado, aparecerá aquí.
+                </p>
             </div>
         }
+
     </section>
 
 </div>

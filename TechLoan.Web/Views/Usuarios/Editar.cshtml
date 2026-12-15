@@ -4,49 +4,190 @@
     ViewData["Title"] = "Editar usuario";
 }
 
-<div class="container mt-4">
-    <h2 class="mb-4">Editar usuario</h2>
-    <div class="card shadow-sm">
-        <div class="card-body">
+<div class="usuario-editar-page">
+
+    <div class="usuario-editar-header">
+        <div>
+            <span class="usuario-editar-etiqueta">
+                <i class="bi bi-person-gear"></i>
+                GESTIÓN DE USUARIOS
+            </span>
+
+            <h2>Editar usuario</h2>
+            <p>Actualiza la información personal y los datos de acceso del usuario.</p>
+        </div>
+
+        <a asp-action="Index" class="usuario-editar-volver">
+            <i class="bi bi-arrow-left"></i>
+            Volver
+        </a>
+    </div>
+
+    <div class="usuario-editar-contenido">
+
+        <div class="usuario-editar-panel">
+
+            <div class="usuario-editar-panel-header">
+                <div class="usuario-editar-icono-principal">
+                    <i class="bi bi-person-lines-fill"></i>
+                </div>
+
+                <div>
+                    <h3>Información del usuario</h3>
+                    <p>Revisa los datos y realiza los cambios necesarios.</p>
+                </div>
+            </div>
+
             <form asp-controller="Usuarios" asp-action="Editar" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger usuario-editar-validacion mb-3"></div>
+
                 <input type="hidden" asp-for="IdPersona" />
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label asp-for="Rol" class="form-label"></label>
-                        <input asp-for="Rol" class="form-control" readonly />
+
+                <div class="usuario-editar-seccion">
+                    <div class="usuario-editar-seccion-titulo">
+                        <i class="bi bi-shield-lock"></i>
+                        Datos de identificación
+                        <span>Solo lectura</span>
                     </div>
-                    <div class="col-md-4">
-                        <label asp-for="Codigo" class="form-label"></label>
-                        <input asp-for="Codigo" class="form-control" readonly />
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="Dni" class="form-label"></label>
-                        <input asp-for="Dni" class="form-control" readonly />
-                    </div>
-                    <div class="col-md-6">
-                        <label asp-for="Nombres" class="form-label"></label>
-                        <input asp-for="Nombres" class="form-control" />
-                        <span asp-validation-for="Nombres" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-6">
-                        <label asp-for="Apellidos" class="form-label"></label>
-                        <input asp-for="Apellidos" class="form-control" />
-                        <span asp-validation-for="Apellidos" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-12">
-                        <label asp-for="Correo" class="form-label"></label>
-                        <input asp-for="Correo" class="form-control" />
-                        <span asp-validation-for="Correo" class="text-danger"></span>
-                        <div class="form-text">Si cambias el correo, también cambia el usuario con el que la persona inicia sesión.</div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label asp-for="Rol" class="form-label usuario-editar-label"></label>
+                            <div class="usuario-editar-input-wrap usuario-campo-bloqueado">
+                                <i class="bi bi-person-badge"></i>
+                                <input asp-for="Rol"
+                                       class="form-control usuario-editar-input"
+                                       readonly />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Codigo" class="form-label usuario-editar-label"></label>
+                            <div class="usuario-editar-input-wrap usuario-campo-bloqueado">
+                                <i class="bi bi-upc-scan"></i>
+                                <input asp-for="Codigo"
+                                       class="form-control usuario-editar-input"
+                                       readonly />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Dni" class="form-label usuario-editar-label"></label>
+                            <div class="usuario-editar-input-wrap usuario-campo-bloqueado">
+                                <i class="bi bi-card-text"></i>
+                                <input asp-for="Dni"
+                                       class="form-control usuario-editar-input"
+                                       readonly />
+                            </div>
+                        </div>
+
                     </div>
                 </div>
-                <div class="mt-4">
-                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
-                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+
+                <div class="usuario-editar-seccion usuario-seccion-editable">
+
+                    <div class="usuario-editar-seccion-titulo">
+                        <i class="bi bi-pencil-square"></i>
+                        Información editable
+                    </div>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <label asp-for="Nombres" class="form-label usuario-editar-label"></label>
+                            <div class="usuario-editar-input-wrap">
+                                <i class="bi bi-person"></i>
+                                <input asp-for="Nombres"
+                                       class="form-control usuario-editar-input" />
+                            </div>
+                            <span asp-validation-for="Nombres"
+                                  class="text-danger usuario-editar-error"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Apellidos" class="form-label usuario-editar-label"></label>
+                            <div class="usuario-editar-input-wrap">
+                                <i class="bi bi-people"></i>
+                                <input asp-for="Apellidos"
+                                       class="form-control usuario-editar-input" />
+                            </div>
+                            <span asp-validation-for="Apellidos"
+                                  class="text-danger usuario-editar-error"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Correo" class="form-label usuario-editar-label"></label>
+                            <div class="usuario-editar-input-wrap">
+                                <i class="bi bi-envelope"></i>
+                                <input asp-for="Correo"
+                                       class="form-control usuario-editar-input" />
+                            </div>
+                            <span asp-validation-for="Correo"
+                                  class="text-danger usuario-editar-error"></span>
+
+                            <div class="usuario-editar-ayuda">
+                                <i class="bi bi-info-circle"></i>
+                                Si cambias el correo, también cambia el usuario con el que la persona inicia sesión.
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
+
+                <div class="usuario-editar-acciones">
+                    <a asp-action="Index" class="usuario-editar-cancelar">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="usuario-editar-guardar">
+                        <i class="bi bi-check2-circle"></i>
+                        Guardar cambios
+                    </button>
+                </div>
+
             </form>
         </div>
+
+        <aside class="usuario-editar-info">
+            <div class="usuario-editar-info-icono">
+                <i class="bi bi-person-check-fill"></i>
+            </div>
+
+            <h4>Perfil del usuario</h4>
+
+            <p>
+                Desde esta sección puedes mantener actualizada la información
+                de las personas registradas en TechLoan.
+            </p>
+
+            <div class="usuario-info-item">
+                <i class="bi bi-lock-fill"></i>
+                <div>
+                    <strong>Datos protegidos</strong>
+                    <small>El rol, código y DNI no se modifican desde este formulario.</small>
+                </div>
+            </div>
+
+            <div class="usuario-info-item">
+                <i class="bi bi-pencil-fill"></i>
+                <div>
+                    <strong>Datos editables</strong>
+                    <small>Puedes actualizar nombres, apellidos y correo.</small>
+                </div>
+            </div>
+
+            <div class="usuario-info-item">
+                <i class="bi bi-envelope-check-fill"></i>
+                <div>
+                    <strong>Acceso al sistema</strong>
+                    <small>El correo también funciona como usuario de inicio de sesión.</small>
+                </div>
+            </div>
+        </aside>
+
     </div>
 </div>
 

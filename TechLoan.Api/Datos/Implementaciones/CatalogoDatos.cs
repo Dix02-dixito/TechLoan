@@ -5,7 +5,7 @@ using TechLoan.Api.Models;
 
 namespace TechLoan.Api.Datos.Implementaciones
 {
-    public class CatalogoDatos(IConfiguration configuration) : ICatalogoDatos
+    public class CatalogoDatos(IConfiguration configuration, IModeloDatos modeloDatos) : ICatalogoDatos
     {
         private readonly string _cadenaConexion =
             configuration.GetConnectionString("TechLoan")!;
@@ -92,42 +92,7 @@ namespace TechLoan.Api.Datos.Implementaciones
         }
 
 
-        public async Task<ModeloEquipoDto?> ObtenerModeloAsync(int idModelo)
-        {
-            using var conexion = new SqlConnection(_cadenaConexion);
-            using var comando = new SqlCommand("usp_ObtenerModelo", conexion);
-
-            comando.CommandType = CommandType.StoredProcedure;
-            comando.Parameters.Add("@IdModelo", SqlDbType.Int).Value = idModelo;
-
-            await conexion.OpenAsync();
-
-            using var reader = await comando.ExecuteReaderAsync();
-
-            if (await reader.ReadAsync())
-            {
-                return new ModeloEquipoDto
-                {
-                    IdModelo = reader.GetInt32(reader.GetOrdinal("IdModelo")),
-                    IdCategoria = reader.GetInt32(reader.GetOrdinal("IdCategoria")),
-                    Nombre = reader.GetString(reader.GetOrdinal("Nombre")),
-                    Marca = reader.GetString(reader.GetOrdinal("Marca")),
-
-                    FotoUrl = reader.IsDBNull(reader.GetOrdinal("FotoUrl"))
-                        ? null
-                        : reader.GetString(reader.GetOrdinal("FotoUrl")),
-
-                    Accesorios = reader.IsDBNull(reader.GetOrdinal("Accesorios"))
-                        ? null
-                        : reader.GetString(reader.GetOrdinal("Accesorios")),
-
-                    Categoria = reader.GetString(reader.GetOrdinal("Categoria")),
-                    Activo = reader.GetBoolean(reader.GetOrdinal("Activo"))
-                };
-            }
-
-            return null;
-        }
-
+        public Task<ModeloEquipoDto?> ObtenerModeloAsync(int idModelo)
+            => modeloDatos.ObtenerModeloAsync(idModelo);
     }
 }

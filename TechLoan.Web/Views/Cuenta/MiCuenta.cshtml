@@ -4,71 +4,209 @@
     ViewData["Title"] = "Mi cuenta";
 }
 
-<div class="container mt-4">
-    <h2 class="mb-4">Mi cuenta</h2>
+<div class="container-fluid account-page">
+
+    <!-- ENCABEZADO -->
+    <div class="account-heading mb-4">
+        <div>
+            <span class="account-eyebrow">
+                <i class="bi bi-person-circle"></i> CONFIGURACIÓN PERSONAL
+            </span>
+            <h2>Mi cuenta</h2>
+            <p>Consulta tus datos personales y administra la seguridad de tu cuenta.</p>
+        </div>
+
+        <div class="account-heading-icon">
+            <i class="bi bi-person-gear"></i>
+        </div>
+    </div>
+
     @if (Model.DebeCambiarContrasena)
     {
-        <div class="alert alert-warning">
-            Estás usando una contraseña temporal. Debes cambiarla para poder usar el sistema.
+        <div class="alert account-warning d-flex align-items-center gap-3">
+            <i class="bi bi-shield-exclamation"></i>
+            <div>
+                <strong>Actualización de contraseña requerida</strong>
+                <p class="mb-0">Estás usando una contraseña temporal. Debes cambiarla para poder usar el sistema.</p>
+            </div>
         </div>
     }
+
     @if (TempData["Mensaje"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="alert alert-success alert-dismissible fade show account-alert" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
             @TempData["Mensaje"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
         </div>
     }
+
     @if (ViewBag.Error != null)
     {
-        <div class="alert alert-danger">@ViewBag.Error</div>
+        <div class="alert alert-danger account-alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            @ViewBag.Error
+        </div>
     }
+
     <div class="row g-4">
-        <div class="col-md-6">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">Mis datos</h5>
-                    <dl class="row mb-0">
-                        <dt class="col-sm-4">Nombre</dt>
-                        <dd class="col-sm-8">@Model.NombreCompleto</dd>
-                        <dt class="col-sm-4">Rol</dt>
-                        <dd class="col-sm-8">@Model.Rol</dd>
-                        <dt class="col-sm-4">Código</dt>
-                        <dd class="col-sm-8">@(Model.Codigo ?? "—")</dd>
-                        <dt class="col-sm-4">DNI</dt>
-                        <dd class="col-sm-8">@Model.Dni</dd>
-                        <dt class="col-sm-4">Correo</dt>
-                        <dd class="col-sm-8">@Model.Correo</dd>
-                    </dl>
+
+        <!-- DATOS PERSONALES -->
+        <div class="col-lg-6">
+            <div class="account-card h-100">
+
+                <div class="account-card-header">
+                    <div class="account-card-icon personal-icon">
+                        <i class="bi bi-person-vcard"></i>
+                    </div>
+                    <div>
+                        <h5>Mis datos</h5>
+                        <span>Información de tu perfil</span>
+                    </div>
                 </div>
+
+                <div class="account-profile">
+                    <div class="account-avatar">
+                        @(Model.NombreCompleto?.FirstOrDefault().ToString().ToUpper() ?? "U")
+                    </div>
+                    <div>
+                        <h4>@Model.NombreCompleto</h4>
+                        <span class="account-role">
+                            <i class="bi bi-patch-check-fill"></i>
+                            @Model.Rol
+                        </span>
+                    </div>
+                </div>
+
+                <div class="account-details">
+
+                    <div class="account-detail-row">
+                        <div class="account-detail-icon">
+                            <i class="bi bi-person"></i>
+                        </div>
+                        <div>
+                            <span>Nombre completo</span>
+                            <strong>@Model.NombreCompleto</strong>
+                        </div>
+                    </div>
+
+                    <div class="account-detail-row">
+                        <div class="account-detail-icon">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <div>
+                            <span>Rol</span>
+                            <strong>@Model.Rol</strong>
+                        </div>
+                    </div>
+
+                    <div class="account-detail-row">
+                        <div class="account-detail-icon">
+                            <i class="bi bi-upc-scan"></i>
+                        </div>
+                        <div>
+                            <span>Código</span>
+                            <strong>@(Model.Codigo ?? "—")</strong>
+                        </div>
+                    </div>
+
+                    <div class="account-detail-row">
+                        <div class="account-detail-icon">
+                            <i class="bi bi-card-text"></i>
+                        </div>
+                        <div>
+                            <span>DNI</span>
+                            <strong>@Model.Dni</strong>
+                        </div>
+                    </div>
+
+                    <div class="account-detail-row">
+                        <div class="account-detail-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                        <div>
+                            <span>Correo electrónico</span>
+                            <strong>@Model.Correo</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="account-info-footer">
+                    <i class="bi bi-info-circle"></i>
+                    Estos son los datos registrados en tu cuenta.
+                </div>
+
             </div>
         </div>
-        <div class="col-md-6">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">Cambiar contraseña</h5>
-                    <form asp-controller="Cuenta" asp-action="MiCuenta" method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                        <div class="mb-3">
-                            <label asp-for="ContrasenaActual" class="form-label"></label>
-                            <input asp-for="ContrasenaActual" class="form-control" autocomplete="current-password" />
-                            <span asp-validation-for="ContrasenaActual" class="text-danger"></span>
-                        </div>
-                        <div class="mb-3">
-                            <label asp-for="ContrasenaNueva" class="form-label"></label>
-                            <input asp-for="ContrasenaNueva" class="form-control" autocomplete="new-password" />
-                            <span asp-validation-for="ContrasenaNueva" class="text-danger"></span>
-                        </div>
-                        <div class="mb-3">
-                            <label asp-for="ConfirmarContrasena" class="form-label"></label>
-                            <input asp-for="ConfirmarContrasena" class="form-control" autocomplete="new-password" />
-                            <span asp-validation-for="ConfirmarContrasena" class="text-danger"></span>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Guardar contraseña</button>
-                    </form>
+
+        <!-- CAMBIAR CONTRASEÑA -->
+        <div class="col-lg-6">
+            <div class="account-card h-100">
+
+                <div class="account-card-header">
+                    <div class="account-card-icon security-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                    <div>
+                        <h5>Cambiar contraseña</h5>
+                        <span>Mantén tu cuenta protegida</span>
+                    </div>
                 </div>
+
+                <div class="security-intro">
+                    <div class="security-illustration">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <div>
+                        <strong>Protege tu acceso</strong>
+                        <p>Actualiza tu contraseña utilizando los siguientes campos.</p>
+                    </div>
+                </div>
+
+                <form asp-controller="Cuenta" asp-action="MiCuenta" method="post">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3 account-form-group">
+                        <label asp-for="ContrasenaActual" class="form-label">
+                            <i class="bi bi-lock me-1"></i> Contraseña actual
+                        </label>
+                        <input asp-for="ContrasenaActual" class="form-control account-input" autocomplete="current-password" />
+                        <span asp-validation-for="ContrasenaActual" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3 account-form-group">
+                        <label asp-for="ContrasenaNueva" class="form-label">
+                            <i class="bi bi-key me-1"></i> Nueva contraseña
+                        </label>
+                        <input asp-for="ContrasenaNueva" class="form-control account-input" autocomplete="new-password" />
+                        <span asp-validation-for="ContrasenaNueva" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4 account-form-group">
+                        <label asp-for="ConfirmarContrasena" class="form-label">
+                            <i class="bi bi-check2-circle me-1"></i> Confirmar contraseña
+                        </label>
+                        <input asp-for="ConfirmarContrasena" class="form-control account-input" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmarContrasena" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn account-save-button">
+                        <i class="bi bi-shield-check me-2"></i>
+                        Guardar contraseña
+                    </button>
+
+                </form>
+
+                <div class="security-note">
+                    <i class="bi bi-lock-fill"></i>
+                    Tu seguridad es importante. No compartas tu contraseña con otras personas.
+                </div>
+
             </div>
         </div>
+
     </div>
 </div>
 

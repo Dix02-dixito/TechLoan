@@ -6,62 +6,129 @@
 
 <div class="dashboard-page">
 
+    <!-- ENCABEZADO -->
     <section class="dashboard-welcome">
-        <div>
-            <span class="dashboard-label">TECHLOAN / PANEL DE USUARIO</span>
+        <div class="dashboard-welcome-content">
+            <span class="dashboard-label">
+                <i class="bi bi-grid-1x2-fill"></i>
+                TECHLOAN / PANEL DE USUARIO
+            </span>
+
             <h1>Bienvenido, @User.Identity?.Name</h1>
-            <p>Consulta tus solicitudes y el estado de tus préstamos tecnológicos.</p>
+
+            <p>
+                Administra tus solicitudes y consulta el estado de tus préstamos tecnológicos
+                desde tu panel personal.
+            </p>
+
+            <a asp-controller="Catalogo" asp-action="Index" class="dashboard-btn">
+                <i class="bi bi-laptop"></i>
+                Explorar equipos
+                <i class="bi bi-arrow-up-right"></i>
+            </a>
         </div>
-        <a asp-controller="Catalogo" asp-action="Index" class="dashboard-btn">
-            Explorar equipos
-        </a>
+
+        <div class="dashboard-welcome-visual">
+            <div class="dashboard-visual-circle">
+                <i class="bi bi-pc-display-horizontal"></i>
+            </div>
+            <span>TECHLOAN</span>
+            <small>Gestión de equipos tecnológicos</small>
+        </div>
     </section>
 
     @if (ViewBag.Mensaje != null)
     {
         <div class="dashboard-alerta">
-            @ViewBag.Mensaje
+            <i class="bi bi-info-circle-fill"></i>
+            <span>@ViewBag.Mensaje</span>
         </div>
     }
     else
     {
-        <section class="dashboard-resumen">
+        <!-- RESUMEN GENERAL -->
+        <section class="dashboard-overview">
 
-            <article class="resumen-card">
-                <span>Solicitudes en revisión</span>
-                <strong>@Model.EnRevision</strong>
-                <small>Pendientes de aprobación</small>
-            </article>
+            <div class="dashboard-section-heading">
+                <div>
+                    <span class="dashboard-section-eyebrow">RESUMEN GENERAL</span>
+                    <h2>Tu actividad</h2>
+                    <p>Consulta rápidamente el estado de tus operaciones.</p>
+                </div>
+            </div>
 
-            <article class="resumen-card">
-                <span>Equipos por recoger</span>
-                <strong>@Model.PorRecoger</strong>
-                <small>Solicitudes aprobadas</small>
-            </article>
+            <div class="dashboard-resumen">
 
-            <article class="resumen-card">
-                <span>Préstamos activos</span>
-                <strong>@Model.PrestamosActivos</strong>
-                <small>Equipos bajo tu responsabilidad</small>
-            </article>
+                <article class="resumen-card resumen-review">
+                    <div class="resumen-card-top">
+                        <div class="resumen-icon">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                        <span class="resumen-tag">Pendientes</span>
+                    </div>
 
+                    <span class="resumen-title">Solicitudes en revisión</span>
+                    <strong>@Model.EnRevision</strong>
+                    <small>Pendientes de aprobación</small>
+                </article>
+
+                <article class="resumen-card resumen-pickup">
+                    <div class="resumen-card-top">
+                        <div class="resumen-icon">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <span class="resumen-tag">Aprobadas</span>
+                    </div>
+
+                    <span class="resumen-title">Equipos por recoger</span>
+                    <strong>@Model.PorRecoger</strong>
+                    <small>Solicitudes aprobadas</small>
+                </article>
+
+                <article class="resumen-card resumen-active">
+                    <div class="resumen-card-top">
+                        <div class="resumen-icon">
+                            <i class="bi bi-laptop"></i>
+                        </div>
+                        <span class="resumen-tag">En curso</span>
+                    </div>
+
+                    <span class="resumen-title">Préstamos activos</span>
+                    <strong>@Model.PrestamosActivos</strong>
+                    <small>Equipos bajo tu responsabilidad</small>
+                </article>
+
+            </div>
         </section>
 
+        <!-- AVISOS -->
         @if (Model.Avisos.Any())
         {
             <section class="dashboard-avisos">
-                <h2>Avisos importantes</h2>
+
+                <div class="dashboard-section-heading">
+                    <div>
+                        <span class="dashboard-section-eyebrow">NOTIFICACIONES</span>
+                        <h2>Avisos importantes</h2>
+                        <p>Información relacionada con tu cuenta y tus préstamos.</p>
+                    </div>
+                </div>
 
                 @foreach (var aviso in Model.Avisos)
                 {
                     <article class="aviso-card">
-                        <div>
+                        <div class="aviso-icon">
+                            <i class="bi bi-exclamation-circle"></i>
+                        </div>
+
+                        <div class="aviso-content">
                             <strong>@aviso.Motivo</strong>
                             <p>@aviso.Detalle</p>
 
                             @if (aviso.HastaCuando.HasValue)
                             {
                                 <small>
+                                    <i class="bi bi-calendar-event"></i>
                                     Disponible nuevamente desde:
                                     @aviso.HastaCuando.Value.ToString("dd/MM/yyyy HH:mm")
                                 </small>
@@ -69,24 +136,30 @@
                         </div>
                     </article>
                 }
+
             </section>
         }
 
+        <!-- SOLICITUDES RECIENTES -->
         <section class="dashboard-solicitudes">
-            <div class="dashboard-section-title">
+
+            <div class="dashboard-section-heading dashboard-section-title">
                 <div>
+                    <span class="dashboard-section-eyebrow">SEGUIMIENTO</span>
                     <h2>Mis solicitudes recientes</h2>
-                    <p>Consulta el estado de tus últimos trámites.</p>
+                    <p>Revisa el estado y las fechas de tus solicitudes.</p>
                 </div>
 
-                <a asp-controller="Solicitudes" asp-action="Index">
+                <a asp-controller="Solicitudes" asp-action="Index"
+                   class="dashboard-view-all">
                     Ver todas
+                    <i class="bi bi-arrow-right"></i>
                 </a>
             </div>
 
             @if (Model.Solicitudes.Any())
             {
-                <div class="table-responsive">
+                <div class="table-responsive dashboard-table-wrapper">
                     <table class="dashboard-table">
                         <thead>
                             <tr>
@@ -97,18 +170,44 @@
                                 <th>Estado</th>
                             </tr>
                         </thead>
+
                         <tbody>
                             @foreach (var solicitud in Model.Solicitudes)
                             {
                                 <tr>
-                                    <td>@solicitud.CodigoSolicitud</td>
-                                    <td>@solicitud.Modelo</td>
-                                    <td>@solicitud.RecojoProgramado.ToString("dd/MM/yyyy HH:mm")</td>
-                                    <td>@solicitud.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td>
+                                        <span class="solicitud-code">
+                                            <i class="bi bi-receipt"></i>
+                                            @solicitud.CodigoSolicitud
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="solicitud-equipo">
+                                            <i class="bi bi-laptop"></i>
+                                            @solicitud.Modelo
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="solicitud-fecha">
+                                            @solicitud.RecojoProgramado.ToString("dd/MM/yyyy HH:mm")
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="solicitud-fecha">
+                                            @solicitud.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")
+                                        </span>
+                                    </td>
+
                                     <td>
                                         @if (solicitud.EstaVencida)
                                         {
-                                            <span class="estado-vencido">Vencido</span>
+                                            <span class="estado-vencido">
+                                                <i class="bi bi-exclamation-circle"></i>
+                                                Vencido
+                                            </span>
                                         }
                                         else
                                         {
@@ -152,13 +251,24 @@
             else
             {
                 <div class="dashboard-vacio">
+                    <div class="dashboard-empty-icon">
+                        <i class="bi bi-clipboard2-check"></i>
+                    </div>
+
                     <h3>Aún no tienes solicitudes</h3>
-                    <p>Cuando solicites un equipo, podrás consultar aquí su estado.</p>
+
+                    <p>
+                        Cuando solicites un equipo, podrás consultar aquí su estado.
+                    </p>
+
                     <a asp-controller="Catalogo" asp-action="Index">
+                        <i class="bi bi-laptop"></i>
                         Explorar catálogo
+                        <i class="bi bi-arrow-right"></i>
                     </a>
                 </div>
             }
+
         </section>
     }
 </div>

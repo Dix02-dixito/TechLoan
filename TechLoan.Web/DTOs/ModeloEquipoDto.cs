@@ -1,4 +1,6 @@
-﻿namespace TechLoan.Web.DTOs
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TechLoan.Web.DTOs
 {
     public class ModeloEquipoDto
     {
@@ -13,6 +15,9 @@
         public string? Categoria { get; set; }
 
         public bool Activo { get; set; }
+        [Range(0, int.MaxValue, ErrorMessage = "Ingresa una cantidad de unidades igual o mayor que cero.")]
+        [Microsoft.AspNetCore.Mvc.ModelBinding.BindRequired]
         public int Unidades { get; set; }
+        public int? UnidadesOriginales { get; set; }
     }
 }

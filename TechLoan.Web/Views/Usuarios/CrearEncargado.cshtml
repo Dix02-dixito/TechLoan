@@ -4,46 +4,167 @@
     ViewData["Title"] = "Crear encargado";
 }
 
-<div class="container mt-4">
-    <h2 class="mb-4">Crear encargado</h2>
-    <div class="card shadow-sm">
-        <div class="card-body">
+<div class="encargado-crear-page">
+
+    <div class="encargado-crear-header">
+        <div>
+            <span class="encargado-crear-etiqueta">
+                <i class="bi bi-people-fill"></i>
+                GESTIÓN DE USUARIOS
+            </span>
+
+            <h2>Crear encargado</h2>
+            <p>Registra los datos personales y las credenciales del nuevo encargado.</p>
+        </div>
+
+        <a asp-action="Index" class="encargado-volver-btn">
+            <i class="bi bi-arrow-left"></i>
+            Volver
+        </a>
+    </div>
+
+    <div class="encargado-crear-contenido">
+
+        <div class="encargado-crear-panel">
+            <div class="encargado-panel-header">
+                <div class="encargado-panel-icono">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+
+                <div>
+                    <h3>Información del encargado</h3>
+                    <p>Completa los siguientes campos para registrar la cuenta.</p>
+                </div>
+            </div>
+
             <form asp-controller="Usuarios" asp-action="CrearEncargado" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label asp-for="Dni" class="form-label"></label>
-                        <input asp-for="Dni" class="form-control" maxlength="8" />
-                        <span asp-validation-for="Dni" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="Nombres" class="form-label"></label>
-                        <input asp-for="Nombres" class="form-control" />
-                        <span asp-validation-for="Nombres" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="Apellidos" class="form-label"></label>
-                        <input asp-for="Apellidos" class="form-control" />
-                        <span asp-validation-for="Apellidos" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-6">
-                        <label asp-for="Correo" class="form-label"></label>
-                        <input asp-for="Correo" class="form-control" />
-                        <span asp-validation-for="Correo" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-6">
-                        <label asp-for="ContrasenaTemporal" class="form-label"></label>
-                        <input asp-for="ContrasenaTemporal" class="form-control" />
-                        <span asp-validation-for="ContrasenaTemporal" class="text-danger"></span>
-                        <div class="form-text">Entrégala al encargado: deberá cambiarla en su primer ingreso.</div>
-                    </div>
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger encargado-validation-summary mb-3"></div>
+
+                <div class="encargado-seccion-titulo">
+                    <i class="bi bi-person-vcard"></i>
+                    Datos personales
                 </div>
-                <div class="mt-4">
-                    <button type="submit" class="btn btn-primary">Crear encargado</button>
-                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+
+                <div class="row g-4">
+
+                    <div class="col-md-4">
+                        <label asp-for="Dni" class="form-label encargado-label"></label>
+                        <div class="encargado-input-contenedor">
+                            <i class="bi bi-card-text"></i>
+                            <input asp-for="Dni"
+                                   class="form-control encargado-input"
+                                   maxlength="8" />
+                        </div>
+                        <span asp-validation-for="Dni" class="text-danger encargado-error"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Nombres" class="form-label encargado-label"></label>
+                        <div class="encargado-input-contenedor">
+                            <i class="bi bi-person"></i>
+                            <input asp-for="Nombres"
+                                   class="form-control encargado-input" />
+                        </div>
+                        <span asp-validation-for="Nombres" class="text-danger encargado-error"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Apellidos" class="form-label encargado-label"></label>
+                        <div class="encargado-input-contenedor">
+                            <i class="bi bi-people"></i>
+                            <input asp-for="Apellidos"
+                                   class="form-control encargado-input" />
+                        </div>
+                        <span asp-validation-for="Apellidos" class="text-danger encargado-error"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="encargado-seccion-titulo encargado-seccion-separada">
+                            <i class="bi bi-shield-lock"></i>
+                            Credenciales de acceso
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Correo" class="form-label encargado-label"></label>
+                        <div class="encargado-input-contenedor">
+                            <i class="bi bi-envelope"></i>
+                            <input asp-for="Correo"
+                                   class="form-control encargado-input" />
+                        </div>
+                        <span asp-validation-for="Correo" class="text-danger encargado-error"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ContrasenaTemporal" class="form-label encargado-label"></label>
+                        <div class="encargado-input-contenedor">
+                            <i class="bi bi-key"></i>
+                            <input asp-for="ContrasenaTemporal"
+                                   class="form-control encargado-input" />
+                        </div>
+                        <span asp-validation-for="ContrasenaTemporal" class="text-danger encargado-error"></span>
+
+                        <div class="encargado-ayuda">
+                            <i class="bi bi-info-circle"></i>
+                            Entrégala al encargado: deberá cambiarla en su primer ingreso.
+                        </div>
+                    </div>
+
                 </div>
+
+                <div class="encargado-crear-acciones">
+                    <a asp-action="Index" class="encargado-cancelar-btn">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="encargado-guardar-btn">
+                        <i class="bi bi-person-check-fill"></i>
+                        Crear encargado
+                    </button>
+                </div>
+
             </form>
         </div>
+
+        <aside class="encargado-info-panel">
+            <div class="encargado-info-icono">
+                <i class="bi bi-shield-check"></i>
+            </div>
+
+            <h4>Acceso al sistema</h4>
+
+            <p>
+                El encargado recibirá sus credenciales para ingresar a TechLoan
+                y deberá actualizar su contraseña durante su primer acceso.
+            </p>
+
+            <div class="encargado-info-paso">
+                <span>01</span>
+                <div>
+                    <strong>Registro</strong>
+                    <small>Completa sus datos personales.</small>
+                </div>
+            </div>
+
+            <div class="encargado-info-paso">
+                <span>02</span>
+                <div>
+                    <strong>Credenciales</strong>
+                    <small>Se configura su acceso inicial.</small>
+                </div>
+            </div>
+
+            <div class="encargado-info-paso">
+                <span>03</span>
+                <div>
+                    <strong>Primer ingreso</strong>
+                    <small>Actualiza su contraseña.</small>
+                </div>
+            </div>
+        </aside>
+
     </div>
 </div>
 

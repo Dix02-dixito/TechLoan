@@ -7,6 +7,11 @@
     <title>@ViewData["Title"] - TechLoan</title>
 
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" />
+
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/techloan.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/TechLoan.Web.styles.css" asp-append-version="true" />
@@ -18,14 +23,18 @@
     {
         <div class="app-layout">
 
+            <!-- BARRA LATERAL -->
             <aside class="sidebar">
-                <div class="brand">
-                    <div class="brand-icon">T</div>
-                    <div>
+
+                <a class="brand" asp-controller="Dashboard" asp-action="Index">
+                    <div class="brand-icon">
+                        <i class="bi bi-laptop"></i>
+                    </div>
+                    <div class="brand-text">
                         <h4>TechLoan</h4>
                         <span>Gestión de equipos</span>
                     </div>
-                </div>
+                </a>
 
                 <div class="sidebar-section">
                     <span class="sidebar-label">MENÚ PRINCIPAL</span>
@@ -33,87 +42,103 @@
                     @if (User.IsInRole("Estudiante") || User.IsInRole("Docente"))
                     {
                         <a class="sidebar-link" asp-controller="Dashboard" asp-action="Index">
+                            <i class="bi bi-grid-1x2"></i>
                             <span>Inicio</span>
                         </a>
-                    }
-                    @if (User.IsInRole("Estudiante") || User.IsInRole("Docente"))
-                    {
+
                         <div class="sidebar-section">
                             <span class="sidebar-label">MI ACTIVIDAD</span>
 
-                            <a class="sidebar-link"
-                               asp-controller="Solicitudes"
-                               asp-action="Index">
+                            <a class="sidebar-link" asp-controller="Solicitudes" asp-action="Index">
+                                <i class="bi bi-clipboard-check"></i>
                                 <span>Mis solicitudes</span>
                             </a>
 
-                            <a class="sidebar-link"
-                               asp-controller="Prestamos"
-                               asp-action="Index">
+                            <a class="sidebar-link" asp-controller="Prestamos" asp-action="Index">
+                                <i class="bi bi-box-seam"></i>
                                 <span>Mis préstamos</span>
                             </a>
 
-                            
-                            <a asp-controller="Historial" asp-action="Index">
+                            <a class="sidebar-link" asp-controller="Historial" asp-action="Index">
                                 <i class="bi bi-clock-history"></i>
                                 <span>Mi historial</span>
                             </a>
-
                         </div>
                     }
-                   
                     else
                     {
                         <a class="sidebar-link" asp-controller="Home" asp-action="Index">
+                            <i class="bi bi-house-door"></i>
                             <span>Inicio</span>
                         </a>
                     }
 
                     <a class="sidebar-link" asp-controller="Catalogo" asp-action="Index">
+                        <i class="bi bi-pc-display"></i>
                         <span>Catálogo de equipos</span>
                     </a>
 
                     @if (User.IsInRole("Administrador"))
                     {
-                        <a class="sidebar-link" asp-controller="Usuarios" asp-action="Index">
-                            <span>Usuarios</span>
-                        </a>
+                        <div class="sidebar-section">
+                            <span class="sidebar-label">ADMINISTRACIÓN</span>
 
-                        <a class="sidebar-link" asp-controller="Modelos" asp-action="Index">
-                            <span>Modelos de equipos</span>
-                        </a>
+                            <a class="sidebar-link" asp-controller="Usuarios" asp-action="Index">
+                                <i class="bi bi-people"></i>
+                                <span>Usuarios</span>
+                            </a>
+
+                            <a class="sidebar-link" asp-controller="Modelos" asp-action="Index">
+                                <i class="bi bi-laptop"></i>
+                                <span>Modelos de equipos</span>
+                            </a>
+                        </div>
                     }
                 </div>
 
+                <!-- CUENTA -->
                 <div class="sidebar-bottom">
                     <span class="sidebar-label">CUENTA</span>
+
                     <a class="sidebar-link" asp-controller="Cuenta" asp-action="MiCuenta">
+                        <i class="bi bi-person-circle"></i>
                         <span>Mi cuenta</span>
                     </a>
 
                     <form asp-controller="Cuenta" asp-action="CerrarSesion" method="post">
                         <button type="submit" class="sidebar-logout">
-                            Cerrar sesión
+                            <i class="bi bi-box-arrow-left"></i>
+                            <span>Cerrar sesión</span>
                         </button>
                     </form>
                 </div>
             </aside>
 
+            <!-- CONTENIDO PRINCIPAL -->
             <div class="main-area">
+
                 <header class="topbar">
-                    <div>
-                        <span class="topbar-caption">PLATAFORMA INSTITUCIONAL</span>
+                    <div class="topbar-heading">
+                        <span class="topbar-caption">
+                            <i class="bi bi-grid"></i>
+                            PLATAFORMA INSTITUCIONAL
+                        </span>
                         <h5>@ViewData["Title"]</h5>
                     </div>
 
                     <div class="user-profile">
                         <div class="user-avatar">
-                            @(User.Identity?.Name?.Substring(0, 1).ToUpper())
+                            @(User.Identity?.Name?.FirstOrDefault().ToString().ToUpper() ?? "U")
                         </div>
+
                         <div class="user-info">
                             <strong>@User.Identity?.Name</strong>
-                            <span>@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</span>
+                            <span>
+                                @User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+                            </span>
                         </div>
+
+                        <i class="bi bi-chevron-down profile-chevron"></i>
                     </div>
                 </header>
 
@@ -122,27 +147,46 @@
                 </main>
 
                 <footer class="app-footer">
-                    TechLoan · Sistema de gestión de préstamo de equipos · 2026
+                    <span>
+                        <i class="bi bi-laptop"></i>
+                        TechLoan
+                    </span>
+                    <span>Sistema de gestión de préstamo de equipos · 2026</span>
                 </footer>
-            </div>
 
+            </div>
         </div>
     }
     else
     {
+        <!-- VERSIÓN PÚBLICA -->
         <header class="public-header">
             <nav class="public-navbar">
+
                 <a class="public-brand" asp-controller="Home" asp-action="Index">
-                    TechLoan
+                    <span class="public-brand-icon">
+                        <i class="bi bi-laptop"></i>
+                    </span>
+                    <span>TechLoan</span>
                 </a>
 
                 <div class="public-links">
-                    <a asp-controller="Home" asp-action="Index">Inicio</a>
-                    <a asp-controller="Home" asp-action="Privacy">Privacidad</a>
+                    <a asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house-door"></i>
+                        Inicio
+                    </a>
+
+                    <a asp-controller="Home" asp-action="Privacy">
+                        <i class="bi bi-shield-check"></i>
+                        Privacidad
+                    </a>
+
                     <a class="public-login" asp-controller="Cuenta" asp-action="Login">
+                        <i class="bi bi-box-arrow-in-right"></i>
                         Iniciar sesión
                     </a>
                 </div>
+
             </nav>
         </header>
 

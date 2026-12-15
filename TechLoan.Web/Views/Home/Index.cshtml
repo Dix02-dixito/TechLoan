@@ -2,136 +2,231 @@
     ViewData["Title"] = "Inicio";
 }
 
-<section class="hero-section">
-    <div class="hero-content">
-        <span class="hero-tag">SISTEMA INSTITUCIONAL DE GESTIÓN</span>
+<section class="home-hero">
+    <div class="home-hero-content">
+        <span class="home-eyebrow">
+            <i class="bi bi-building"></i>
+            SISTEMA INSTITUCIONAL DE GESTIÓN
+        </span>
 
         <h1>
             Tecnología al servicio de tu
             <span>aprendizaje.</span>
         </h1>
 
-        <p class="hero-description">
-            Una plataforma diseñada para gestionar de manera organizada,
-            segura y eficiente el préstamo y devolución de equipos tecnológicos
-            dentro de nuestra institución.
+        <p class="home-hero-description">
+            TechLoan es una plataforma diseñada para facilitar la gestión
+            de los recursos tecnológicos de nuestra institución, permitiendo
+            organizar solicitudes, préstamos y devoluciones de manera segura
+            y eficiente.
         </p>
 
-        <div class="hero-actions">
-            <a asp-controller="Cuenta" asp-action="Login" class="btn-primary-custom">
-                Acceder a la plataforma
-                <span>→</span>
+        <div class="home-hero-actions">
+            <a asp-controller="Cuenta"
+               asp-action="Login"
+               class="home-btn-primary">
+                Ingresar a TechLoan
+                <i class="bi bi-arrow-right"></i>
             </a>
 
-            <a href="#servicios" class="btn-secondary-custom">
+            <a href="#servicios" class="home-btn-secondary">
                 Conocer el servicio
             </a>
         </div>
 
-        <div class="hero-trust">
-            <span class="trust-dot"></span>
-            Plataforma de gestión institucional
+        <div class="home-hero-caption">
+            <i class="bi bi-shield-check"></i>
+            Gestión organizada y acceso institucional
         </div>
     </div>
 
-    <div class="hero-visual">
-        <div class="visual-decoration decoration-one"></div>
-        <div class="visual-decoration decoration-two"></div>
+    <div class="home-hero-visual">
+        <div class="home-visual-circle"></div>
 
-        <div class="equipment-card">
-            <div class="equipment-card-top">
-                <span class="equipment-label">TECHLOAN SYSTEM</span>
-                <span class="equipment-status">● ACTIVO</span>
-            </div>
-
-            <div class="equipment-illustration">
-                <div class="laptop">
-                    <div class="laptop-screen">
-                        <div class="screen-header"></div>
-                        <div class="screen-line line-one"></div>
-                        <div class="screen-line line-two"></div>
-                        <div class="screen-line line-three"></div>
-                        <div class="screen-block"></div>
+        <div class="home-device-card">
+            <div class="home-device-header">
+                <div class="home-device-brand">
+                    <span class="home-device-logo">
+                        <i class="bi bi-laptop"></i>
+                    </span>
+                    <div>
+                        <strong>TECHLOAN</strong>
+                        <small>PLATAFORMA INSTITUCIONAL</small>
                     </div>
-                    <div class="laptop-base"></div>
+                </div>
+
+                <span class="home-status">
+                    <span></span>
+                    OPERATIVO
+                </span>
+            </div>
+
+            <div class="home-device-screen">
+                <div class="home-screen-sidebar">
+                    <span class="active"></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <div class="home-screen-content">
+                    <div class="home-screen-heading">
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <div class="home-screen-stats">
+                        <div>
+                            <i class="bi bi-laptop"></i>
+                            <span></span>
+                        </div>
+                        <div>
+                            <i class="bi bi-clipboard-check"></i>
+                            <span></span>
+                        </div>
+                        <div>
+                            <i class="bi bi-arrow-left-right"></i>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="home-screen-table">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
                 </div>
             </div>
 
-            <div class="equipment-card-bottom">
+            <div class="home-device-footer">
+                <div class="home-footer-icon">
+                    <i class="bi bi-check-lg"></i>
+                </div>
                 <div>
-                    <strong>Gestión tecnológica</strong>
-                    <span>Préstamos y devoluciones</span>
+                    <strong>Control de recursos</strong>
+                    <small>Préstamos y devoluciones en un solo lugar</small>
                 </div>
-                <div class="equipment-icon">✓</div>
             </div>
         </div>
 
-        <div class="floating-note note-top">
-            <span class="note-icon">✓</span>
+        <div class="home-floating-card home-floating-top">
+            <span class="home-floating-icon mint">
+                <i class="bi bi-box-seam"></i>
+            </span>
             <div>
-                <strong>Organización</strong>
-                <small>Procesos centralizados</small>
+                <strong>Equipos</strong>
+                <small>Catálogo organizado</small>
             </div>
         </div>
 
-        <div class="floating-note note-bottom">
-            <span class="note-icon note-icon-blue">↗</span>
+        <div class="home-floating-card home-floating-bottom">
+            <span class="home-floating-icon coral">
+                <i class="bi bi-clipboard-check"></i>
+            </span>
             <div>
-                <strong>Control y seguimiento</strong>
-                <small>Información organizada</small>
+                <strong>Seguimiento</strong>
+                <small>Procesos controlados</small>
             </div>
         </div>
     </div>
 </section>
 
-<section class="services-section" id="servicios">
-    <div class="section-heading">
-        <span>UN SERVICIO INTEGRAL</span>
-        <h2>Todo lo que necesitas, en un solo lugar.</h2>
+<section class="home-services" id="servicios">
+    <div class="home-section-heading">
+        <span class="home-section-eyebrow">NUESTROS SERVICIOS</span>
+
+        <h2>
+            Todo lo que necesitas para
+            <span>gestionar tus recursos.</span>
+        </h2>
+
         <p>
-            TechLoan facilita la administración de los recursos tecnológicos
-            y permite realizar un seguimiento claro de cada proceso.
+            Encuentra en TechLoan las herramientas necesarias para
+            administrar los equipos tecnológicos de forma sencilla
+            y mantener cada proceso organizado.
         </p>
     </div>
 
-    <div class="services-grid">
-        <article class="service-card">
-            <div class="service-icon icon-mint">01</div>
+    <div class="home-services-grid">
+        <article class="home-service-card">
+            <div class="home-service-top">
+                <span class="home-service-icon mint">
+                    <i class="bi bi-grid-1x2"></i>
+                </span>
+                <span class="home-service-number">01</span>
+            </div>
+
             <h3>Catálogo de equipos</h3>
+
             <p>
-                Consulta los equipos tecnológicos disponibles,
-                sus características y su disponibilidad.
+                Explora los equipos tecnológicos disponibles y consulta
+                sus características para conocer los recursos de la institución.
             </p>
+
+            <div class="home-service-line"></div>
         </article>
 
-        <article class="service-card">
-            <div class="service-icon icon-blue">02</div>
+        <article class="home-service-card">
+            <div class="home-service-top">
+                <span class="home-service-icon blue">
+                    <i class="bi bi-file-earmark-text"></i>
+                </span>
+                <span class="home-service-number">02</span>
+            </div>
+
             <h3>Gestión de solicitudes</h3>
+
             <p>
-                Registra solicitudes de préstamo y consulta
-                el estado de cada una de ellas.
+                Registra solicitudes de préstamo y realiza el seguimiento
+                de su estado durante cada etapa del proceso.
             </p>
+
+            <div class="home-service-line"></div>
         </article>
 
-        <article class="service-card">
-            <div class="service-icon icon-coral">03</div>
+        <article class="home-service-card">
+            <div class="home-service-top">
+                <span class="home-service-icon coral">
+                    <i class="bi bi-arrow-left-right"></i>
+                </span>
+                <span class="home-service-number">03</span>
+            </div>
+
             <h3>Control de préstamos</h3>
+
             <p>
-                Facilita el seguimiento de entregas,
-                devoluciones y estados de los equipos.
+                Consulta información sobre entregas, devoluciones y
+                estados de los equipos para mantener un control adecuado.
             </p>
+
+            <div class="home-service-line"></div>
         </article>
     </div>
 </section>
 
-<section class="access-banner">
-    <div>
-        <span>ACCESO INSTITUCIONAL</span>
-        <h2>Administra tus recursos tecnológicos de forma eficiente.</h2>
-        <p>Ingresa a TechLoan para acceder a las funciones correspondientes a tu cuenta.</p>
+<section class="home-access-banner">
+    <div class="home-access-icon">
+        <i class="bi bi-mortarboard"></i>
     </div>
 
-    <a asp-controller="Cuenta" asp-action="Login" class="banner-button">
-        Iniciar sesión <span>→</span>
+    <div class="home-access-content">
+        <span>ACCESO A LA PLATAFORMA</span>
+
+        <h2>
+            Tus recursos tecnológicos,
+            mejor organizados.
+        </h2>
+
+        <p>
+            Ingresa a TechLoan y accede a las herramientas disponibles
+            según el tipo de cuenta que tengas asignada.
+        </p>
+    </div>
+
+    <a asp-controller="Cuenta"
+       asp-action="Login"
+       class="home-access-button">
+        Iniciar sesión
+        <i class="bi bi-arrow-up-right"></i>
     </a>
 </section>
