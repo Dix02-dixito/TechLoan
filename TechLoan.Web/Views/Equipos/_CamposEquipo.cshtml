@@ -1,0 +1,76 @@
+﻿@model TechLoan.Web.ViewModels.EquipoFormViewModel
+@using TechLoan.Web.DTOs
+
+@{
+    var modelos = ViewBag.Modelos as List<ModeloEquipoDto> ?? new List<ModeloEquipoDto>();
+    bool codigoSoloLectura = ViewBag.CodigoSoloLectura == true;
+}
+
+<div class="model-form-section">
+
+    <div class="model-form-section-heading">
+        <div class="model-section-icon">
+            <i class="bi bi-box-seam"></i>
+        </div>
+        <div>
+            <h3>Datos de la unidad</h3>
+            <p>Cada unidad pertenece a un modelo del catálogo y tiene un código de inventario único.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <label asp-for="IdModelo" class="model-form-label">Modelo</label>
+
+            <div class="model-input-wrapper">
+                <i class="bi bi-laptop"></i>
+                <select asp-for="IdModelo" class="form-select model-form-control" required>
+                    <option value="">Selecciona un modelo</option>
+
+                    @foreach (var m in modelos)
+                    {
+                        <option value="@m.IdModelo" selected="@(Model.IdModelo == m.IdModelo)">
+                            @m.Marca @m.Nombre
+                        </option>
+                    }
+                </select>
+            </div>
+            <span asp-validation-for="IdModelo" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="CodigoInventario" class="model-form-label">Código de inventario</label>
+
+            <div class="model-input-wrapper">
+                <i class="bi bi-upc-scan"></i>
+                <input asp-for="CodigoInventario"
+                       class="form-control model-form-control"
+                       maxlength="20"
+                       readonly="@codigoSoloLectura"
+                       placeholder="Ej. PRO-003" />
+            </div>
+            <small class="model-field-help">
+                @(codigoSoloLectura
+                    ? "El código no se puede cambiar desde esta pantalla."
+                    : "Debe ser único. Se guarda en mayúsculas.")
+            </small>
+            <span asp-validation-for="CodigoInventario" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-12">
+            <label asp-for="Ubicacion" class="model-form-label">Ubicación</label>
+
+            <div class="model-input-wrapper">
+                <i class="bi bi-geo-alt"></i>
+                <input asp-for="Ubicacion"
+                       class="form-control model-form-control"
+                       maxlength="100"
+                       required
+                       placeholder="Ej. Almacén, primer piso" />
+            </div>
+            <span asp-validation-for="Ubicacion" class="text-danger"></span>
+        </div>
+
+    </div>
+</div>

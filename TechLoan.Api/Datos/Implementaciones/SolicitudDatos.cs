@@ -117,14 +117,14 @@ namespace TechLoan.Api.Datos.Implementaciones
 
 
         public async Task<DetalleSolicitudDto?> ObtenerDetalleSolicitudAsync(
-            int idSolicitud, int idPersona)
+            int idSolicitud, int? idPersona)
         {
             using var conexion = new SqlConnection(_cadenaConexion);
             using var comando = new SqlCommand("usp_ObtenerDetalleSolicitud", conexion);
 
             comando.CommandType = CommandType.StoredProcedure;
             comando.Parameters.Add("@IdSolicitud", SqlDbType.Int).Value = idSolicitud;
-            comando.Parameters.Add("@IdPersona", SqlDbType.Int).Value = idPersona;
+            comando.Parameters.Add("@IdPersona", SqlDbType.Int).Value = (object?)idPersona ?? DBNull.Value;
 
             await conexion.OpenAsync();
 

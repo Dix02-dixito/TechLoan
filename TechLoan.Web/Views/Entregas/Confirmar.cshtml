@@ -1,0 +1,176 @@
+﻿@model TechLoan.Web.ViewModels.EntregaFormViewModel
+@using TechLoan.Web.DTOs
+
+@{
+    ViewData["Title"] = "Confirmar entrega";
+    var detalle = (DetalleSolicitudDto)ViewBag.Detalle;
+}
+
+<div class="model-create-page">
+
+    <div class="model-create-heading">
+        <a asp-action="Index" class="model-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Volver a entregas
+        </a>
+
+        <div class="model-heading-content">
+            <div>
+                <span class="model-eyebrow">PROCESOS</span>
+                <h2>Confirmar entrega · @detalle.CodigoSolicitud</h2>
+                <p>Comprueba la identidad con el carné institucional y registra el estado del equipo antes de entregarlo.</p>
+            </div>
+
+            <div class="model-heading-icon">
+                <i class="bi bi-box-arrow-up-right"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="detalle-solicitud-grid mb-4">
+
+        <section class="detalle-solicitud-tarjeta">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-usuario">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">QUIÉN RECOGE</span>
+                    <h4>@detalle.Solicitante</h4>
+                </div>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Recojo programado</span>
+                <strong>@detalle.RecojoProgramado.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Devolución límite</span>
+                <strong>@detalle.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+        </section>
+
+        <section class="detalle-solicitud-tarjeta">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-equipo">
+                    <i class="bi bi-laptop"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">EQUIPO A ENTREGAR</span>
+                    <h4>@detalle.Modelo</h4>
+                </div>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Código de inventario</span>
+                <strong>@(detalle.CodigoInventario ?? "—")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Lugar de recojo</span>
+                <strong>@(detalle.LugarRecojo ?? "—")</strong>
+            </div>
+        </section>
+
+    </div>
+
+    <form asp-action="Confirmar" method="post" class="model-create-form">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="IdSolicitud" type="hidden" />
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="model-form-section">
+
+            <div class="model-form-section-heading">
+                <div class="model-section-icon">
+                    <i class="bi bi-clipboard-check"></i>
+                </div>
+                <div>
+                    <h3>Constancia de entrega</h3>
+                    <p>Lo que registres aquí le servirá al usuario y al encargado para distinguir un daño nuevo de uno que ya existía.</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-12">
+                    <div class="form-check">
+                        <input asp-for="ConfirmoIdentidad" class="form-check-input" />
+                        <label asp-for="ConfirmoIdentidad" class="form-check-label">
+                            Verifiqué la identidad de la persona con su carné institucional.
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="CondicionEntrega" class="model-form-label">Condición en que se entrega</label>
+
+                    <div class="model-textarea-wrapper">
+                        <i class="bi bi-card-checklist"></i>
+                        <textarea asp-for="CondicionEntrega"
+                                  class="form-control model-form-textarea"
+                                  maxlength="300"
+                                  rows="3"
+                                  required
+                                  placeholder="Ej. Proyector operativo, con un rayón en la carcasa."></textarea>
+                    </div>
+                    <span asp-validation-for="CondicionEntrega" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="AccesoriosEntrega" class="model-form-label">Accesorios incluidos</label>
+
+                    <div class="model-textarea-wrapper">
+                        <i class="bi bi-paperclip"></i>
+                        <textarea asp-for="AccesoriosEntrega"
+                                  class="form-control model-form-textarea"
+                                  maxlength="300"
+                                  rows="2"
+                                  placeholder="Ej. Cable HDMI y control remoto."></textarea>
+                    </div>
+                    <span asp-validation-for="AccesoriosEntrega" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="FotoEntregaUrl" class="model-form-label">Foto del equipo (opcional)</label>
+
+                    <div class="model-input-wrapper">
+                        <i class="bi bi-image"></i>
+                        <input asp-for="FotoEntregaUrl"
+                               class="form-control model-form-control"
+                               maxlength="300"
+                               placeholder="https://..." />
+                    </div>
+                    <small class="model-field-help">Adjunta el enlace de una foto si el equipo tiene un daño visible.</small>
+                    <span asp-validation-for="FotoEntregaUrl" class="text-danger"></span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="model-form-footer">
+            <div class="model-footer-note">
+                <i class="bi bi-shield-check"></i>
+                Al confirmar se crea el préstamo y pasa a Activo. La fecha y hora de entrega se registran automáticamente.
+            </div>
+
+            <div class="model-form-actions">
+                <a asp-action="Index" class="model-cancel-button">Cancelar</a>
+
+                <button type="submit" class="model-submit-button">
+                    <i class="bi bi-check2-circle"></i>
+                    Confirmar entrega
+                </button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -26,7 +26,7 @@
             <!-- BARRA LATERAL -->
             <aside class="sidebar">
 
-                <a class="brand" asp-controller="Dashboard" asp-action="Index">
+                <a class="brand" asp-controller="@((User.IsInRole("Estudiante") || User.IsInRole("Docente")) ? "Dashboard" : "Home")" asp-action="Index">
                     <div class="brand-icon">
                         <i class="bi bi-laptop"></i>
                     </div>
@@ -73,10 +73,30 @@
                         </a>
                     }
 
-                    <a class="sidebar-link" asp-controller="Catalogo" asp-action="Index">
-                        <i class="bi bi-pc-display"></i>
-                        <span>Catálogo de equipos</span>
-                    </a>
+                    @if (User.IsInRole("Estudiante") || User.IsInRole("Docente"))
+                    {
+                        <a class="sidebar-link" asp-controller="Catalogo" asp-action="Index">
+                            <i class="bi bi-pc-display"></i>
+                            <span>Catálogo de equipos</span>
+                        </a>
+                    }
+
+                    @if (User.IsInRole("Encargado") || User.IsInRole("Administrador"))
+                    {
+                        <div class="sidebar-section">
+                            <span class="sidebar-label">GESTIÓN</span>
+
+                            <a class="sidebar-link" asp-controller="RevisionSolicitudes" asp-action="Index">
+                                <i class="bi bi-clipboard-check"></i>
+                                <span>Solicitudes por revisar</span>
+                            </a>
+
+                            <a class="sidebar-link" asp-controller="Entregas" asp-action="Index">
+                                <i class="bi bi-box-arrow-up-right"></i>
+                                <span>Entregas pendientes</span>
+                            </a>
+                        </div>
+                    }
 
                     @if (User.IsInRole("Administrador"))
                     {
@@ -91,6 +111,11 @@
                             <a class="sidebar-link" asp-controller="Modelos" asp-action="Index">
                                 <i class="bi bi-laptop"></i>
                                 <span>Modelos de equipos</span>
+                            </a>
+
+                            <a class="sidebar-link" asp-controller="Equipos" asp-action="Index">
+                                <i class="bi bi-box-seam"></i>
+                                <span>Unidades (inventario)</span>
                             </a>
                         </div>
                     }

@@ -5,7 +5,7 @@ using TechLoan.Api.Datos.Interfaces;
 
 namespace TechLoan.Api.Datos.Implementaciones;
 
-public class RevisionSolicitudDatos(IConfiguration configuration) : IRevisionSolicitudDatos
+public class RevisionSolicitudDatos(IConfiguration configuration, ISolicitudDatos solicitudDatos) : IRevisionSolicitudDatos
 {
     private readonly string _cadenaConexion = configuration.GetConnectionString("TechLoan")!;
 
@@ -92,5 +92,10 @@ public class RevisionSolicitudDatos(IConfiguration configuration) : IRevisionSol
         comando.Parameters.Add("@IdEncargado", SqlDbType.Int).Value = idEncargado;
         await conexion.OpenAsync();
         await comando.ExecuteNonQueryAsync();
+    }
+
+    public Task<DetalleSolicitudDto?> ObtenerDetalleAsync(int idSolicitud)
+    {
+         return solicitudDatos.ObtenerDetalleSolicitudAsync(idSolicitud, null);
     }
 }

@@ -15,6 +15,6 @@ namespace TechLoan.Api.Datos.Interfaces
         Task CancelarSolicitudAsync(int idSolicitud, int idPersona);
 
         Task<DetalleSolicitudDto?> ObtenerDetalleSolicitudAsync(
-            int idSolicitud, int idPersona);
+            int idSolicitud, int? idPersona);
     }
 }

@@ -1,0 +1,69 @@
+﻿@model TechLoan.Web.ViewModels.EquipoFormViewModel
+@using TechLoan.Web.Helpers
+
+@{
+    ViewData["Title"] = "Editar unidad";
+    ViewBag.CodigoSoloLectura = true;
+    string? estadoActual = ViewBag.EstadoActual;
+}
+
+<div class="model-create-page">
+
+    <div class="model-create-heading">
+        <a asp-action="Index" class="model-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Volver a unidades
+        </a>
+
+        <div class="model-heading-content">
+            <div>
+                <span class="model-eyebrow">GESTIÓN DE INVENTARIO</span>
+                <h2>Editar unidad @Model.CodigoInventario</h2>
+                <p>
+                    Actualiza el modelo o la ubicación.
+                    @if (!string.IsNullOrEmpty(estadoActual))
+                    {
+                        <span>Estado actual:</span>
+                        <span class="badge @EstadoTexto.ClaseEquipo(estadoActual)">@estadoActual</span>
+                    }
+                </p>
+            </div>
+
+            <div class="model-heading-icon edit">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Editar" asp-route-id="@Model.IdEquipo" method="post" class="model-create-form">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="IdEquipo" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <partial name="_CamposEquipo" model="Model" />
+
+        <div class="model-form-footer">
+            <div class="model-footer-note">
+                <i class="bi bi-shield-check"></i>
+                No se puede cambiar el modelo si la unidad tiene una reserva o un préstamo pendiente.
+            </div>
+
+            <div class="model-form-actions">
+                <a asp-action="Index" class="model-cancel-button">Cancelar</a>
+
+                <button type="submit" class="model-submit-button">
+                    <i class="bi bi-check2-circle"></i>
+                    Guardar cambios
+                </button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
