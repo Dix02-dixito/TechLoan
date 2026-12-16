@@ -8,4 +8,5 @@ public interface IRevisionSolicitudDatos
     Task<List<UnidadDisponibleDto>> ListarUnidadesDisponiblesAsync(int idSolicitud);
     Task AprobarSolicitudAsync(int idSolicitud, AprobarSolicitudDto modelo, int idEncargado);
     Task RechazarSolicitudAsync(int idSolicitud, string motivo, int idEncargado);
+    Task<DetalleSolicitudDto?> ObtenerDetalleAsync(int idSolicitud);
 }

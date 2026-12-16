@@ -52,7 +52,8 @@ builder.Services.AddScoped<ICorreoServicio, CorreoServicio>();
 builder.Services.AddScoped<ISolicitudDatos, SolicitudDatos>();
 builder.Services.AddScoped<IPrestamoDatos, PrestamoDatos>();
 builder.Services.AddScoped<IEquipoDatos, EquipoDatos>();
-builder.Services.AddScoped<IRevisionSolicitudDatos, RevisionSolicitudDatos>(); 
+builder.Services.AddScoped<IRevisionSolicitudDatos, RevisionSolicitudDatos>();
+builder.Services.AddScoped<IEntregaDatos, EntregaDatos>();
 
 builder.Services.AddScoped<IDashboardUsuarioDatos, DashboardUsuarioDatos>();
 builder.Services

@@ -43,4 +43,13 @@ public class RevisionSolicitudesController(IRevisionSolicitudDatos revisionDatos
         await revisionDatos.RechazarSolicitudAsync(id, modelo.Motivo.Trim(), idEncargado);
         return Ok(new { mensaje = "La solicitud se rechazó." });
     }
+
+    [HttpGet("{id:int}/detalle")]
+    public async Task<IActionResult> ObtenerDetalle(int id)
+    {
+        var detalle = await revisionDatos.ObtenerDetalleAsync(id);
+        if (detalle == null)
+            return NotFound(new { mensaje = "No se encontró la solicitud." });
+        return Ok(detalle);
+    }
 }

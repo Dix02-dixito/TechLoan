@@ -1,0 +1,57 @@
+﻿@model TechLoan.Web.ViewModels.EquipoFormViewModel
+
+@{
+    ViewData["Title"] = "Registrar unidad";
+}
+
+<div class="model-create-page">
+
+    <div class="model-create-heading">
+        <a asp-action="Index" class="model-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Volver a unidades
+        </a>
+
+        <div class="model-heading-content">
+            <div>
+                <span class="model-eyebrow">GESTIÓN DE INVENTARIO</span>
+                <h2>Registrar unidad</h2>
+                <p>Incorpora una unidad física al inventario con su código y ubicación.</p>
+            </div>
+
+            <div class="model-heading-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="Crear" method="post" class="model-create-form">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <partial name="_CamposEquipo" model="Model" />
+
+        <div class="model-form-footer">
+            <div class="model-footer-note">
+                <i class="bi bi-shield-check"></i>
+                Verifica el código antes de registrar la unidad.
+            </div>
+
+            <div class="model-form-actions">
+                <a asp-action="Index" class="model-cancel-button">Cancelar</a>
+
+                <button type="submit" class="model-submit-button">
+                    <i class="bi bi-plus-circle"></i>
+                    Registrar unidad
+                </button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

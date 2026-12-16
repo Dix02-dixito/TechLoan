@@ -93,4 +93,9 @@ public class RevisionSolicitudDatos(IConfiguration configuration) : IRevisionSol
         await conexion.OpenAsync();
         await comando.ExecuteNonQueryAsync();
     }
+
+    public Task<DetalleSolicitudDto?> ObtenerDetalleAsync(int idSolicitud)
+    {
+        throw new NotImplementedException();
+    }
 }

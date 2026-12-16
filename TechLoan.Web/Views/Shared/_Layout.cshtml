@@ -26,7 +26,7 @@
             <!-- BARRA LATERAL -->
             <aside class="sidebar">
 
-                <a class="brand" asp-controller="Dashboard" asp-action="Index">
+                <a class="brand" asp-controller="@((User.IsInRole("Estudiante") || User.IsInRole("Docente")) ? "Dashboard" : "Home")" asp-action="Index">
                     <div class="brand-icon">
                         <i class="bi bi-laptop"></i>
                     </div>
@@ -91,6 +91,10 @@
                             <a class="sidebar-link" asp-controller="Modelos" asp-action="Index">
                                 <i class="bi bi-laptop"></i>
                                 <span>Modelos de equipos</span>
+                            </a>
+                            <a class="sidebar-link" asp-controller="Equipos" asp-action="Index">
+                                <i class="bi bi-box-seam"></i>
+                                <span>Unidades (inventario)</span>
                             </a>
                         </div>
                     }
