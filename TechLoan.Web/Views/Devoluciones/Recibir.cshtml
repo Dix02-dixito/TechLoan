@@ -1,0 +1,168 @@
+﻿@model TechLoan.Web.ViewModels.DevolucionRegistroViewModel
+
+@{
+    ViewData["Title"] = "Registrar devolución";
+}
+
+<h2>Registrar devolución</h2>
+
+<hr />
+
+@if (!string.IsNullOrEmpty(Model.MensajeError))
+{
+    <p>@Model.MensajeError</p>
+}
+
+@if (Model.Entrega != null)
+{
+    <h3>Datos de la entrega</h3>
+
+    <dl>
+        <dt>Código de inventario</dt>
+        <dd>@Model.Entrega.CodigoInventario</dd>
+
+        <dt>Fecha de entrega</dt>
+        <dd>
+            @Model.Entrega.FechaEntregaReal.ToString("dd/MM/yyyy HH:mm")
+        </dd>
+
+        <dt>Condición original</dt>
+        <dd>@Model.Entrega.CondicionEntrega</dd>
+
+        <dt>Accesorios entregados</dt>
+        <dd>
+            @(Model.Entrega.AccesoriosEntrega ?? "Sin accesorios")
+        </dd>
+
+        <dt>Fecha límite de devolución</dt>
+        <dd>
+            @Model.Entrega.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")
+        </dd>
+
+        <dt>Tiempo de atraso</dt>
+        <dd>@Model.Entrega.MinutosAtraso minutos</dd>
+    </dl>
+
+    <hr />
+
+    <h3>Datos de la devolución</h3>
+
+    <form asp-controller="Devoluciones"
+          asp-action="Recibir"
+          method="post"
+          enctype="multipart/form-data">
+
+        <input type="hidden" asp-for="IdSolicitud" />
+
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div>
+            <label asp-for="CondicionDevolucion"></label>
+
+            <br />
+
+            <textarea asp-for="CondicionDevolucion"
+                      rows="3"
+                      cols="50"></textarea>
+
+            <br />
+
+            <span asp-validation-for="CondicionDevolucion"></span>
+        </div>
+
+        <br />
+
+        <div>
+            <label asp-for="AccesoriosRecibidos"></label>
+
+            <br />
+
+            <textarea asp-for="AccesoriosRecibidos"
+                      rows="3"
+                      cols="50"></textarea>
+
+            <br />
+
+            <span asp-validation-for="AccesoriosRecibidos"></span>
+        </div>
+
+        <br />
+
+        <div>
+            <input asp-for="DanoNuevo" />
+            <label asp-for="DanoNuevo"></label>
+        </div>
+
+        <br />
+
+        <div>
+            <input asp-for="AccesorioFaltante" />
+            <label asp-for="AccesorioFaltante"></label>
+        </div>
+
+        <br />
+
+        <div>
+            <input asp-for="DanoAfectaFuncionamiento" />
+
+            <label asp-for="DanoAfectaFuncionamiento"></label>
+
+            <br />
+
+            <span asp-validation-for="DanoAfectaFuncionamiento"></span>
+        </div>
+
+        <br />
+
+        <div>
+            <label asp-for="Observacion"></label>
+
+            <br />
+
+            <textarea asp-for="Observacion"
+                      rows="4"
+                      cols="50"></textarea>
+
+            <br />
+
+            <span asp-validation-for="Observacion"></span>
+        </div>
+
+        <br />
+
+        <div>
+            <label asp-for="Foto"></label>
+
+            <br />
+
+            <input asp-for="Foto"
+                   type="file"
+                   accept=".jpg,.jpeg,.png" />
+
+            <br />
+
+            <span asp-validation-for="Foto"></span>
+        </div>
+
+        <br />
+
+        <button type="submit">
+            Confirmar devolución
+        </button>
+
+        <a asp-action="Index">
+            Cancelar
+        </a>
+
+    </form>
+}
+else
+{
+    <p>No se encontró información de la entrega.</p>
+
+    <a asp-action="Index">Volver</a>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

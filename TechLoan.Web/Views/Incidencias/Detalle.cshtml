@@ -1,0 +1,200 @@
+﻿@model TechLoan.Web.DTOs.IncidenciaDetalleDto
+
+@{
+    ViewData["Title"] = "detalle de incidencia";
+}
+
+<h2>detalle de incidencia</h2>
+
+@if (TempData["Error"] != null)
+{
+    <p>@TempData["Error"]</p>
+}
+
+<hr />
+
+<h3>datos de la solicitud</h3>
+
+<dl>
+    <dt>codigo de solicitud</dt>
+    <dd>@Model.CodigoSolicitud</dd>
+
+    <dt>solicitante</dt>
+    <dd>@Model.Solicitante</dd>
+
+    <dt>modelo</dt>
+    <dd>@Model.Modelo</dd>
+
+    <dt>codigo de inventario</dt>
+    <dd>@Model.CodigoInventario</dd>
+</dl>
+
+<hr />
+
+<h3>datos de la incidencia</h3>
+
+<dl>
+    <dt>codigo de incidencia</dt>
+    <dd>@Model.IdIncidencia</dd>
+
+    <dt>fecha de registro</dt>
+    <dd>@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+
+    <dt>tipo de incidencia</dt>
+
+    <dd>
+        @switch (Model.Tipo)
+        {
+            case 1:
+                <span>atraso</span>
+                break;
+
+            case 2:
+                <span>daño nuevo</span>
+                break;
+
+            case 3:
+                <span>accesorio faltante</span>
+                break;
+
+            default:
+                <span>desconocido</span>
+                break;
+        }
+    </dd>
+
+    <dt>estado</dt>
+
+    <dd>
+        @(Model.Estado == 1 ? "pendiente de revision" : "revisada")
+    </dd>
+
+    <dt>observacion</dt>
+    <dd>@(Model.Observacion ?? "sin observaciones")</dd>
+
+    <dt>fecha de revision</dt>
+    <dd>@(Model.FechaRevision?.ToString("dd/MM/yyyy HH:mm") ?? "pendiente")</dd>
+</dl>
+
+<hr />
+
+<h3>condiciones del equipo</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>condicion de entrega</th>
+            <th>condicion de devolucion</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td>@Model.CondicionEntrega</td>
+            <td>@(Model.CondicionDevolucion ?? "sin informacion")</td>
+        </tr>
+    </tbody>
+</table>
+
+<hr />
+
+<h3>evidencia fotografica</h3>
+
+@if (!string.IsNullOrWhiteSpace(Model.FotoUrl))
+{
+    <img src="@Url.Action("Foto", "Incidencias", new { id = Model.IdIncidencia })"
+         alt="fotografia de la incidencia"
+         width="350" />
+}
+else
+{
+    <p>no se registro ninguna fotografia</p>
+}
+
+<hr />
+
+<h3>sanciones relacionadas</h3>
+
+@if (Model.Sanciones.Count == 0)
+{
+    <p>no existen sanciones relacionadas</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>codigo</th>
+                <th>tipo</th>
+                <th>motivo</th>
+                <th>fecha de inicio</th>
+                <th>fecha de fin</th>
+                <th>estado</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model.Sanciones)
+            {
+                <tr>
+                    <td>@item.IdSancion</td>
+
+                    <td>
+                        @(item.Tipo == 1 ? "advertencia" : "restriccion")
+                    </td>
+
+                    <td>@item.Motivo</td>
+
+                    <td>@item.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+
+                    <td>
+                        @(item.FechaFin?.ToString("dd/MM/yyyy HH:mm") ?? "sin vencimiento")
+                    </td>
+
+                    <td>
+                        @switch (item.EstadoSancion)
+                        {
+                            case 1:
+                                <span>vigente</span>
+                                break;
+
+                            case 2:
+                                <span>vencida</span>
+                                break;
+
+                            case 3:
+                                <span>anulada</span>
+                                break;
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<hr />
+
+<h3>acciones</h3>
+
+@if (Model.Estado == 1)
+{
+    <form asp-action="Revisar" asp-route-id="@Model.IdIncidencia" method="post">
+
+        <button type="submit">marcar como revisada</button>
+
+    </form>
+
+    <br />
+
+    <a asp-controller="Sanciones" asp-action="Registrar" asp-route-id="@Model.IdIncidencia">aplicar sancion</a>
+}
+else
+{
+    <p>esta incidencia ya fue revisada</p>
+}
+
+<br />
+<br />
+
+<a asp-action="Index">volver al listado</a>

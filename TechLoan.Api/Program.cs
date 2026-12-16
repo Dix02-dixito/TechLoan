@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using System.Security.Claims;
 using System.Text;
 using TechLoan.Api.Datos.Implementaciones;
@@ -9,30 +10,29 @@ using TechLoan.Api.Servicios;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
+
 builder.Services.AddSwaggerGen(opciones =>
 {
-    opciones.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    opciones.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
-        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+        Type = SecuritySchemeType.Http,
         Scheme = "bearer",
         BearerFormat = "JWT",
-        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-        Description = "Pega solo el token (sin la palabra Bearer)."
+        In = ParameterLocation.Header,
+        Description = "pega solo el token sin la palabra bearer"
     });
-    opciones.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+
+    opciones.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         {
-            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            new OpenApiSecurityScheme
             {
-                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                Reference = new OpenApiReference
                 {
-                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                    Type = ReferenceType.SecurityScheme,
                     Id = "Bearer"
                 }
             },
@@ -41,24 +41,37 @@ builder.Services.AddSwaggerGen(opciones =>
     });
 });
 
+// cuentas y usuarios
 builder.Services.AddScoped<ICuentaDatos, CuentaDatos>();
 builder.Services.AddScoped<IUsuarioDatos, UsuarioDatos>();
+
+// catalogo y modelos
 builder.Services.AddScoped<ICategoriaDatos, CategoriaDatos>();
 builder.Services.AddScoped<IModeloDatos, ModeloDatos>();
 builder.Services.AddScoped<ICatalogoDatos, CatalogoDatos>();
+
+// servicios
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICodigoServicio, CodigoServicio>();
 builder.Services.AddScoped<ICorreoServicio, CorreoServicio>();
+
+// solicitudes prestamos y entregas
 builder.Services.AddScoped<ISolicitudDatos, SolicitudDatos>();
 builder.Services.AddScoped<IPrestamoDatos, PrestamoDatos>();
 builder.Services.AddScoped<IEquipoDatos, EquipoDatos>();
 builder.Services.AddScoped<IRevisionSolicitudDatos, RevisionSolicitudDatos>();
 builder.Services.AddScoped<IEntregaDatos, EntregaDatos>();
 
+// devoluciones incidencias y sanciones
+builder.Services.AddScoped<IDevolucionDatos, DevolucionDatos>();
+builder.Services.AddScoped<IIncidenciaDatos, IncidenciaDatos>();
+builder.Services.AddScoped<ISancionDatos, SancionDatos>();
+
+// dashboard
 builder.Services.AddScoped<IDashboardUsuarioDatos, DashboardUsuarioDatos>();
-builder.Services.AddScoped<IDashboardGestionDatos, DashboardGestionDatos>(); 
-builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+builder.Services.AddScoped<IDashboardGestionDatos, DashboardGestionDatos>();
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opciones =>
     {
         opciones.TokenValidationParameters = new TokenValidationParameters
@@ -69,18 +82,17 @@ builder.Services
             ValidateIssuerSigningKey = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
             RoleClaimType = ClaimTypes.Role
         };
     });
+
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
 app.UseMiddleware<ManejoErroresMiddleware>();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

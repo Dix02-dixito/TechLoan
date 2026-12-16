@@ -1,0 +1,97 @@
+﻿@model TechLoan.Web.ViewModels.SancionAnulacionViewModel
+
+@{
+    ViewData["Title"] = "anular sancion";
+}
+
+<h2>anular sancion</h2>
+
+<hr />
+
+@if (Model.Sancion != null)
+{
+    <h3>informacion de la sancion</h3>
+
+    <p>
+        <strong>id sancion</strong>
+        @Model.Sancion.IdSancion
+    </p>
+
+    <p>
+        <strong>usuario</strong>
+        @Model.Sancion.Usuario
+    </p>
+
+    <p>
+        <strong>codigo de solicitud</strong>
+        @Model.Sancion.CodigoSolicitud
+    </p>
+
+    <p>
+        <strong>tipo de sancion</strong>
+
+        @switch (Model.Sancion.Tipo)
+        {
+            case 1:
+                <span>advertencia</span>
+                break;
+
+            case 2:
+                <span>restriccion</span>
+                break;
+
+            default:
+                <span>desconocido</span>
+                break;
+        }
+    </p>
+
+    <p>
+        <strong>motivo de la sancion</strong>
+        @Model.Sancion.Motivo
+    </p>
+
+    <p>
+        <strong>fecha de inicio</strong>
+        @Model.Sancion.FechaInicio.ToString("dd/MM/yyyy HH:mm")
+    </p>
+
+    <p>
+        <strong>fecha de fin</strong>
+        @(Model.Sancion.FechaFin?.ToString("dd/MM/yyyy HH:mm") ?? "sin vencimiento")
+    </p>
+}
+
+<hr />
+
+<h3>datos de anulacion</h3>
+
+<form asp-action="Anular" method="post">
+
+    <input type="hidden" asp-for="IdSancion" />
+
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <div>
+        <label asp-for="Motivo">motivo de anulacion</label>
+
+        <br />
+
+        <textarea asp-for="Motivo" rows="5" cols="50" maxlength="300"></textarea>
+
+        <br />
+
+        <span asp-validation-for="Motivo"></span>
+    </div>
+
+    <br />
+
+    <button type="submit">confirmar anulacion</button>
+
+    <a asp-action="Detalle" asp-route-id="@Model.IdSancion">cancelar</a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

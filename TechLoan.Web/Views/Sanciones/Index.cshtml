@@ -1,0 +1,178 @@
+﻿@model TechLoan.Web.ViewModels.SancionesViewModel
+
+@{
+    ViewData["Title"] = "administracion de sanciones";
+}
+
+<h2>administracion de sanciones</h2>
+
+@if (TempData["Exito"] != null)
+{
+    <p>@TempData["Exito"]</p>
+}
+
+@if (TempData["Error"] != null)
+{
+    <p>@TempData["Error"]</p>
+}
+
+<hr />
+
+<form asp-controller="Sanciones" asp-action="Index" method="get">
+
+    <div>
+        <label asp-for="Busqueda">buscar</label>
+
+        <input asp-for="Busqueda" type="text" maxlength="100" placeholder="usuario o codigo de solicitud" />
+    </div>
+
+    <br />
+
+    <div>
+        <label asp-for="Estado">estado</label>
+
+        <select asp-for="Estado">
+            <option value="">todos</option>
+            <option value="1">vigente</option>
+            <option value="2">vencida</option>
+            <option value="3">anulada</option>
+        </select>
+    </div>
+
+    <br />
+
+    <div>
+        <label asp-for="RegistrosPorPagina">registros por pagina</label>
+
+        <select asp-for="RegistrosPorPagina">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+        </select>
+    </div>
+
+    <br />
+
+    <button type="submit">buscar</button>
+
+    <a asp-action="Index">limpiar</a>
+
+</form>
+
+<br />
+
+<a asp-controller="Incidencias" asp-action="Index" asp-route-estado="1">ver incidencias pendientes</a>
+
+<hr />
+
+@if (!string.IsNullOrEmpty(Model.MensajeError))
+{
+    <p>@Model.MensajeError</p>
+}
+else
+{
+    <p>total de registros: @Model.TotalRegistros</p>
+
+    @if (Model.Sanciones.Count == 0)
+    {
+        <p>no se encontraron sanciones</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>id</th>
+                    <th>usuario</th>
+                    <th>solicitud</th>
+                    <th>tipo</th>
+                    <th>motivo</th>
+                    <th>fecha de inicio</th>
+                    <th>fecha de fin</th>
+                    <th>estado</th>
+                    <th>acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model.Sanciones)
+                {
+                    <tr>
+                        <td>@item.IdSancion</td>
+
+                        <td>@item.Usuario</td>
+
+                        <td>@item.CodigoSolicitud</td>
+
+                        <td>
+                            @switch (item.Tipo)
+                            {
+                                case 1:
+                                    <span>advertencia</span>
+                                    break;
+
+                                case 2:
+                                    <span>restriccion</span>
+                                    break;
+
+                                default:
+                                    <span>desconocido</span>
+                                    break;
+                            }
+                        </td>
+
+                        <td>@item.Motivo</td>
+
+                        <td>@item.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+
+                        <td>@(item.FechaFin?.ToString("dd/MM/yyyy HH:mm") ?? "sin vencimiento")</td>
+
+                        <td>
+                            @switch (item.EstadoSancion)
+                            {
+                                case 1:
+                                    <span>vigente</span>
+                                    break;
+
+                                case 2:
+                                    <span>vencida</span>
+                                    break;
+
+                                case 3:
+                                    <span>anulada</span>
+                                    break;
+
+                                default:
+                                    <span>desconocido</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Detalle" asp-route-id="@item.IdSancion">ver detalle</a>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    }
+
+    <hr />
+
+    @if (Model.TotalPaginas > 0)
+    {
+        @if (Model.Pagina > 1)
+        {
+            <a asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-busqueda="@Model.Busqueda" asp-route-estado="@Model.Estado" asp-route-registrosPorPagina="@Model.RegistrosPorPagina">anterior</a>
+        }
+
+        <span>pagina @Model.Pagina de @Model.TotalPaginas</span>
+
+        @if (Model.Pagina < Model.TotalPaginas)
+        {
+            <a asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-busqueda="@Model.Busqueda" asp-route-estado="@Model.Estado" asp-route-registrosPorPagina="@Model.RegistrosPorPagina">siguiente</a>
+        }
+    }
+}

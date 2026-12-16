@@ -1,0 +1,196 @@
+﻿@model TechLoan.Web.ViewModels.IncidenciasViewModel
+
+@{
+    ViewData["Title"] = "Incidencias";
+}
+
+<h2>Administración de incidencias</h2>
+
+@if (TempData["Exito"] != null)
+{
+    <p>@TempData["Exito"]</p>
+}
+
+@if (TempData["Error"] != null)
+{
+    <p>@TempData["Error"]</p>
+}
+
+<hr />
+
+<form asp-controller="Incidencias"
+      asp-action="Index"
+      method="get">
+
+    <div>
+        <label asp-for="Busqueda">Buscar:</label>
+
+        <input asp-for="Busqueda"
+               type="text"
+               maxlength="100"
+               placeholder="Solicitud o usuario" />
+    </div>
+
+    <br />
+
+    <div>
+        <label asp-for="Estado">Estado:</label>
+
+        <select asp-for="Estado">
+            <option value="">Todos</option>
+            <option value="1">Pendiente de revisión</option>
+            <option value="2">Revisada</option>
+        </select>
+    </div>
+
+    <br />
+
+    <div>
+        <label asp-for="RegistrosPorPagina">
+            Registros por página:
+        </label>
+
+        <select asp-for="RegistrosPorPagina">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+        </select>
+    </div>
+
+    <br />
+
+    <button type="submit">Buscar</button>
+
+    <a asp-action="Index">Limpiar</a>
+
+</form>
+
+<hr />
+
+@if (!string.IsNullOrEmpty(Model.MensajeError))
+{
+    <p>@Model.MensajeError</p>
+}
+else
+{
+    <p>Total de registros: @Model.TotalRegistros</p>
+
+    @if (Model.Incidencias.Count == 0)
+    {
+        <p>No se encontraron incidencias.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Solicitud</th>
+                    <th>Solicitante</th>
+                    <th>Modelo</th>
+                    <th>Inventario</th>
+                    <th>Tipo</th>
+                    <th>Fecha de registro</th>
+                    <th>Estado</th>
+                    <th>acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model.Incidencias)
+                {
+                    <tr>
+                        <td>@item.IdIncidencia</td>
+
+                        <td>@item.CodigoSolicitud</td>
+
+                        <td>@item.Solicitante</td>
+
+                        <td>@item.Modelo</td>
+
+                        <td>@item.CodigoInventario</td>
+
+                        <td>
+                            @switch (item.Tipo)
+                            {
+                                case 1:
+                                    <span>Atraso</span>
+                                    break;
+
+                                case 2:
+                                    <span>Daño nuevo</span>
+                                    break;
+
+                                case 3:
+                                    <span>Accesorio faltante</span>
+                                    break;
+
+                                default:
+                                    <span>Desconocido</span>
+                                    break;
+                            }
+                        </td>
+
+                        <td>
+                            @item.FechaRegistro.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>
+                            @if (item.Estado == 1)
+                            {
+                                <span>Pendiente de revisión</span>
+                            }
+
+                            else if (item.Estado == 2)
+                            {
+                                <span>Revisada</span>
+                            }
+                            else
+                            {
+                                <span>Desconocido</span>
+                            }
+
+                        </td>
+                        <td>
+                            <a asp-action="Detalle" asp-route-id="@item.IdIncidencia">ver detalle</a>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    }
+
+    <hr />
+
+    @if (Model.TotalPaginas > 0)
+    {
+        @if (Model.Pagina > 1)
+        {
+            <a asp-action="Index"
+               asp-route-pagina="@(Model.Pagina - 1)"
+               asp-route-busqueda="@Model.Busqueda"
+               asp-route-estado="@Model.Estado"
+               asp-route-registrosPorPagina="@Model.RegistrosPorPagina">
+                Anterior
+            </a>
+        }
+
+        <span>
+            Página @Model.Pagina de @Model.TotalPaginas
+        </span>
+
+        @if (Model.Pagina < Model.TotalPaginas)
+        {
+            <a asp-action="Index"
+               asp-route-pagina="@(Model.Pagina + 1)"
+               asp-route-busqueda="@Model.Busqueda"
+               asp-route-estado="@Model.Estado"
+               asp-route-registrosPorPagina="@Model.RegistrosPorPagina">
+                Siguiente
+            </a>
+        }
+    }
+}
