@@ -1,0 +1,168 @@
+﻿@model TechLoan.Web.ViewModels.DevolucionesViewModel
+
+@{
+    ViewData["Title"] = "Devoluciones";
+}
+
+<h2>Devoluciones pendientes</h2>
+
+@if (TempData["Exito"] != null)
+{
+    <p>@TempData["Exito"]</p>
+}
+
+
+<hr />
+
+<form asp-controller="Devoluciones"
+      asp-action="Index"
+      method="get">
+
+    <div>
+        <label asp-for="Busqueda">Buscar:</label>
+
+        <input asp-for="Busqueda"
+               type="text"
+               maxlength="100"
+               placeholder="Solicitud, equipo o usuario" />
+    </div>
+
+    <br />
+
+    <div>
+        <input asp-for="SoloVencidos" />
+
+        <label asp-for="SoloVencidos">
+            Solo préstamos vencidos
+        </label>
+    </div>
+
+    <br />
+
+    <div>
+        <label asp-for="RegistrosPorPagina">
+            Registros por página:
+        </label>
+
+        <select asp-for="RegistrosPorPagina">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+        </select>
+    </div>
+
+    <br />
+
+    <button type="submit">Buscar</button>
+
+    <a asp-action="Index">Limpiar</a>
+
+</form>
+
+<hr />
+
+@if (!string.IsNullOrEmpty(Model.MensajeError))
+{
+    <p>@Model.MensajeError</p>
+}
+else
+{
+    <p>Total de registros: @Model.TotalRegistros</p>
+
+    @if (Model.Devoluciones.Count == 0)
+    {
+        <p>No se encontraron devoluciones en esta página.</p>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Solicitud</th>
+                    <th>Solicitante</th>
+                    <th>Modelo</th>
+                    <th>Inventario</th>
+                    <th>Fecha límite</th>
+                    <th>Estado</th>
+                    <th>Atraso</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.Devoluciones)
+                {
+                    <tr>
+                        <td>@item.CodigoSolicitud</td>
+
+                        <td>@item.Solicitante</td>
+
+                        <td>@item.Modelo</td>
+
+                        <td>@item.CodigoInventario</td>
+
+                        <td>
+                            @item.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>
+                            @if (item.EstaVencida)
+                            {
+                                <span>Vencido</span>
+                            }
+                            else
+                            {
+                                <span>Activo</span>
+                            }
+                        </td>
+
+                        <td>@item.MinutosAtraso min</td>
+                        <td>
+                            <a asp-controller="Devoluciones"
+                               asp-action="Recibir"
+                               asp-route-id="@item.IdSolicitud">
+                                Recibir equipo
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <hr />
+
+    @if (Model.TotalPaginas > 0)
+    {
+        @if (Model.Pagina > 1)
+        {
+            <a asp-action="Index"
+               asp-route-pagina="@(Model.Pagina - 1)"
+               asp-route-busqueda="@Model.Busqueda"
+               asp-route-soloVencidos="@Model.SoloVencidos"
+               asp-route-registrosPorPagina="@Model.RegistrosPorPagina">
+                Anterior
+            </a>
+        }
+
+        <span>
+            Página @Model.Pagina de @Model.TotalPaginas
+        </span>
+
+        @if (Model.Pagina < Model.TotalPaginas)
+        {
+            <a asp-action="Index"
+               asp-route-pagina="@(Model.Pagina + 1)"
+               asp-route-busqueda="@Model.Busqueda"
+               asp-route-soloVencidos="@Model.SoloVencidos"
+               asp-route-registrosPorPagina="@Model.RegistrosPorPagina">
+                Siguiente
+            </a>
+        }
+    }
+    @if (TempData["Error"] != null)
+    {
+        <p>@TempData["Error"]</p>
+    }
+}

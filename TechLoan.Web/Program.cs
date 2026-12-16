@@ -16,6 +16,9 @@ builder.Services.AddHttpClient("TechLoanApi", cliente =>
 builder.Services.AddScoped<AuthApiCliente>();
 builder.Services.AddScoped<UsuariosApiCliente>();
 builder.Services.AddScoped<CuentaApiCliente>();
+builder.Services.AddScoped<DevolucionesApiCliente>();
+builder.Services.AddScoped<IncidenciasApiCliente>();
+builder.Services.AddScoped<SancionesApiCliente>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opciones =>

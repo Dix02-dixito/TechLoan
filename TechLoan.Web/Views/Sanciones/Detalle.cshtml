@@ -1,0 +1,120 @@
+﻿@model TechLoan.Web.DTOs.SancionDetalleDto
+
+@{
+    ViewData["Title"] = "detalle de sancion";
+}
+
+<h2>detalle de sancion</h2>
+
+<hr />
+
+<h3>datos del usuario</h3>
+
+<p>
+    <strong>id persona</strong>
+    @Model.IdPersona
+</p>
+
+<p>
+    <strong>usuario</strong>
+    @Model.Usuario
+</p>
+
+<p>
+    <strong>codigo de solicitud</strong>
+    @Model.CodigoSolicitud
+</p>
+
+<hr />
+
+<h3>datos de la sancion</h3>
+
+<p>
+    <strong>id sancion</strong>
+    @Model.IdSancion
+</p>
+
+<p>
+    <strong>id incidencia</strong>
+    @Model.IdIncidencia
+</p>
+
+<p>
+    <strong>tipo de sancion</strong>
+
+    @switch (Model.Tipo)
+    {
+        case 1:
+            <span>advertencia</span>
+            break;
+
+        case 2:
+            <span>restriccion</span>
+            break;
+
+        default:
+            <span>desconocido</span>
+            break;
+    }
+</p>
+
+<p>
+    <strong>motivo</strong>
+    @Model.Motivo
+</p>
+
+<p>
+    <strong>fecha de inicio</strong>
+    @Model.FechaInicio.ToString("dd/MM/yyyy HH:mm")
+</p>
+
+<p>
+    <strong>fecha de fin</strong>
+    @(Model.FechaFin?.ToString("dd/MM/yyyy HH:mm") ?? "sin vencimiento")
+</p>
+
+<p>
+    <strong>estado</strong>
+
+    @switch (Model.EstadoSancion)
+    {
+        case 1:
+            <span>vigente</span>
+            break;
+
+        case 2:
+            <span>vencida</span>
+            break;
+
+        case 3:
+            <span>anulada</span>
+            break;
+
+        default:
+            <span>desconocido</span>
+            break;
+    }
+</p>
+
+@if (Model.EstadoSancion == 3)
+{
+    <hr />
+
+    <h3>datos de anulacion</h3>
+
+    <p>
+        <strong>fecha de anulacion</strong>
+        @(Model.FechaAnulacion?.ToString("dd/MM/yyyy HH:mm") ?? "sin registro")
+    </p>
+
+    <p>
+        <strong>motivo de anulacion</strong>
+        @(Model.MotivoAnulacion ?? "sin registro")
+    </p>
+}
+
+<hr />
+
+<a asp-controller="Incidencias" asp-action="Detalle" asp-route-id="@Model.IdIncidencia">ver incidencia</a>
+
+<a asp-action="Index">volver al listado</a>

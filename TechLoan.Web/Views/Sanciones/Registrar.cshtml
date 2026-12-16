@@ -1,0 +1,138 @@
+﻿@model TechLoan.Web.ViewModels.SancionRegistroViewModel
+
+@{
+    ViewData["Title"] = "registrar sancion";
+}
+
+<h2>registrar sancion</h2>
+
+<hr />
+
+@if (!string.IsNullOrEmpty(Model.MensajeError))
+{
+    <p>@Model.MensajeError</p>
+}
+
+@if (Model.Incidencia != null)
+{
+    <h3>datos de la incidencia</h3>
+
+    <dl>
+        <dt>codigo de incidencia</dt>
+        <dd>@Model.Incidencia.IdIncidencia</dd>
+
+        <dt>codigo de solicitud</dt>
+        <dd>@Model.Incidencia.CodigoSolicitud</dd>
+
+        <dt>usuario</dt>
+        <dd>@Model.Incidencia.Solicitante</dd>
+
+        <dt>modelo</dt>
+        <dd>@Model.Incidencia.Modelo</dd>
+
+        <dt>codigo de inventario</dt>
+        <dd>@Model.Incidencia.CodigoInventario</dd>
+
+        <dt>tipo de incidencia</dt>
+
+        <dd>
+            @switch (Model.Incidencia.Tipo)
+            {
+                case 1:
+                    <span>atraso</span>
+                    break;
+
+                case 2:
+                    <span>daño nuevo</span>
+                    break;
+
+                case 3:
+                    <span>accesorio faltante</span>
+                    break;
+
+                default:
+                    <span>desconocido</span>
+                    break;
+            }
+        </dd>
+
+        <dt>observacion</dt>
+        <dd>@(Model.Incidencia.Observacion ?? "sin observaciones")</dd>
+    </dl>
+
+    <hr />
+
+    <h3>datos de la sancion</h3>
+
+    <form asp-controller="Sanciones" asp-action="Registrar" method="post">
+
+        <input type="hidden" asp-for="IdIncidencia" />
+
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <div>
+            <label asp-for="Tipo"></label>
+
+            <br />
+
+            <select asp-for="Tipo">
+                <option value="">seleccione una opcion</option>
+                <option value="1">advertencia</option>
+                <option value="2">restriccion</option>
+            </select>
+
+            <br />
+
+            <span asp-validation-for="Tipo"></span>
+        </div>
+
+        <br />
+
+        <div>
+            <label asp-for="Motivo"></label>
+
+            <br />
+
+            <textarea asp-for="Motivo" rows="5" cols="50" maxlength="300"></textarea>
+
+            <br />
+
+            <span asp-validation-for="Motivo"></span>
+        </div>
+
+        <br />
+
+        <div>
+            <label asp-for="Dias"></label>
+
+            <br />
+
+            <input asp-for="Dias" type="number" min="1" />
+
+            <br />
+
+            <small>ingresar solamente si selecciona restriccion</small>
+
+            <br />
+
+            <span asp-validation-for="Dias"></span>
+        </div>
+
+        <br />
+
+        <button type="submit">registrar sancion</button>
+
+        <a asp-controller="Incidencias" asp-action="Detalle" asp-route-id="@Model.IdIncidencia">cancelar</a>
+
+    </form>
+}
+else
+{
+    <p>no se encontro la incidencia</p>
+
+    <a asp-controller="Incidencias" asp-action="Index">volver</a>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

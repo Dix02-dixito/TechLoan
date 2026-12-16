@@ -10,4 +10,6 @@ public class DevolucionListadoDto
     public DateTime DevolucionLimite { get; set; }
     public bool EstaVencida { get; set; }
     public int MinutosAtraso { get; set; }
+
+    
 }

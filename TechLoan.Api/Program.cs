@@ -53,6 +53,8 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<ICodigoServicio, CodigoServicio>();
 builder.Services.AddScoped<ICorreoServicio, CorreoServicio>();
 builder.Services.AddScoped<IDevolucionDatos, DevolucionDatos>();
+builder.Services.AddScoped<IIncidenciaDatos, IncidenciaDatos>();
+builder.Services.AddScoped<ISancionDatos, SancionDatos>();
 
 
 builder.Services
