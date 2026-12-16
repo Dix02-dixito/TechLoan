@@ -15,6 +15,9 @@ public class HomeController : Controller
 
     public IActionResult Index()
     {
+        if (User.IsInRole("Encargado") || User.IsInRole("Administrador"))
+            return RedirectToAction("Index", "Panel");
+
         return View();
     }
 

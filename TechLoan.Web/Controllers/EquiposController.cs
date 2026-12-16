@@ -78,6 +78,8 @@ namespace TechLoan.Web.Controllers
 
             await CargarModelosAsync(equipo);
             ViewBag.EstadoActual = equipo.EstadoActual;
+            ViewBag.CodigoSoloLectura = true;
+
 
             return View(new EquipoFormViewModel
             {
@@ -136,6 +138,7 @@ namespace TechLoan.Web.Controllers
             var equipo = await equiposApiCliente.ObtenerEquipoAsync(id);
             await CargarModelosAsync(equipo);
             ViewBag.EstadoActual = equipo?.EstadoActual;
+            ViewBag.CodigoSoloLectura = true;
             return View(modelo);
         }
 

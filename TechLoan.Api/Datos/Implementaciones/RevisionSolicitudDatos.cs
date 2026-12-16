@@ -5,7 +5,7 @@ using TechLoan.Api.Datos.Interfaces;
 
 namespace TechLoan.Api.Datos.Implementaciones;
 
-public class RevisionSolicitudDatos(IConfiguration configuration) : IRevisionSolicitudDatos
+public class RevisionSolicitudDatos(IConfiguration configuration, ISolicitudDatos solicitudDatos) : IRevisionSolicitudDatos
 {
     private readonly string _cadenaConexion = configuration.GetConnectionString("TechLoan")!;
 
@@ -96,6 +96,6 @@ public class RevisionSolicitudDatos(IConfiguration configuration) : IRevisionSol
 
     public Task<DetalleSolicitudDto?> ObtenerDetalleAsync(int idSolicitud)
     {
-        throw new NotImplementedException();
+         return solicitudDatos.ObtenerDetalleSolicitudAsync(idSolicitud, null);
     }
 }

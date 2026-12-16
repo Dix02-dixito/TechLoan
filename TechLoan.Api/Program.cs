@@ -56,6 +56,7 @@ builder.Services.AddScoped<IRevisionSolicitudDatos, RevisionSolicitudDatos>();
 builder.Services.AddScoped<IEntregaDatos, EntregaDatos>();
 
 builder.Services.AddScoped<IDashboardUsuarioDatos, DashboardUsuarioDatos>();
+builder.Services.AddScoped<IDashboardGestionDatos, DashboardGestionDatos>(); 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(opciones =>

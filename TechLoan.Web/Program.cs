@@ -26,6 +26,7 @@ builder.Services.AddScoped<EntregasApiCliente>();
 
 
 builder.Services.AddScoped<DashboardApiCliente>();
+builder.Services.AddScoped<DashboardGestionApiCliente>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opciones =>
