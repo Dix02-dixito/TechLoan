@@ -4,18 +4,40 @@ using TechLoan.Web.Servicios;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddTransient<TokenHandler>();
+
 builder.Services.AddHttpClient("TechLoanApi", cliente =>
 {
     cliente.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]!);
 }).AddHttpMessageHandler<TokenHandler>();
+
+// cuentas y usuarios
 builder.Services.AddScoped<AuthApiCliente>();
 builder.Services.AddScoped<UsuariosApiCliente>();
 builder.Services.AddScoped<CuentaApiCliente>();
+
+// catalogo y modelos
+builder.Services.AddScoped<CatalogoApiCliente>();
+builder.Services.AddScoped<ModelosApiCliente>();
+
+// solicitudes prestamos y entregas
+builder.Services.AddScoped<SolicitudesApiCliente>();
+builder.Services.AddScoped<PrestamosApiCliente>();
+builder.Services.AddScoped<EquiposApiCliente>();
+builder.Services.AddScoped<RevisionApiCliente>();
+builder.Services.AddScoped<EntregasApiCliente>();
+
+// devoluciones incidencias y sanciones
+builder.Services.AddScoped<DevolucionesApiCliente>();
+builder.Services.AddScoped<IncidenciasApiCliente>();
+builder.Services.AddScoped<SancionesApiCliente>();
+
+// dashboard
+builder.Services.AddScoped<DashboardApiCliente>();
+builder.Services.AddScoped<DashboardGestionApiCliente>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(opciones =>
@@ -27,15 +49,14 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+
 app.UseStaticFiles();
 
 app.UseRouting();
@@ -46,8 +67,6 @@ app.UseMiddleware<CambioContrasenaObligatorioMiddleware>();
 
 app.UseAuthorization();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

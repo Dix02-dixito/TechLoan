@@ -1,0 +1,300 @@
+﻿@model TechLoan.Web.DTOs.DetalleSolicitudDto
+
+@{
+    ViewData["Title"] = "Detalle de solicitud";
+}
+
+<div class="detalle-solicitud">
+
+    <div class="detalle-solicitud-encabezado">
+        <div>
+            <span class="detalle-solicitud-etiqueta">
+                <i class="bi bi-clipboard-data"></i>
+                GESTIÓN DE PRÉSTAMOS
+            </span>
+
+            <h2>Detalle de solicitud</h2>
+            <p>Consulta la información y el seguimiento de tu solicitud.</p>
+        </div>
+
+        <a asp-controller="Solicitudes" asp-action="Index"
+           class="detalle-solicitud-volver">
+            <i class="bi bi-arrow-left"></i>
+            Volver a mis solicitudes
+        </a>
+    </div>
+
+    <!-- RESUMEN DE SOLICITUD -->
+    <div class="detalle-solicitud-codigo">
+        <div class="detalle-codigo-icono">
+            <i class="bi bi-file-earmark-text"></i>
+        </div>
+
+        <div class="detalle-codigo-info">
+            <span>Código de solicitud</span>
+            <h3>@Model.CodigoSolicitud</h3>
+        </div>
+
+        <div class="detalle-codigo-estado">
+            <span>Estado</span>
+            <strong>
+                <i class="bi bi-circle-fill"></i>
+                Estado @Model.Estado
+            </strong>
+        </div>
+    </div>
+
+    <div class="detalle-solicitud-grid">
+
+        <!-- EQUIPO -->
+        <section class="detalle-solicitud-tarjeta">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-equipo">
+                    <i class="bi bi-laptop"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">INFORMACIÓN</span>
+                    <h4>Información del equipo</h4>
+                </div>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Equipo solicitado</span>
+                <strong>@Model.Modelo</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Código de inventario</span>
+                <strong>@(Model.CodigoInventario ?? "Pendiente de asignación")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Equipo asignado</span>
+                <strong>@(Model.IdEquipoAsignado?.ToString() ?? "Pendiente")</strong>
+            </div>
+        </section>
+
+        <!-- SOLICITANTE -->
+        <section class="detalle-solicitud-tarjeta">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-usuario">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">SOLICITANTE</span>
+                    <h4>Información del solicitante</h4>
+                </div>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Solicitante</span>
+                <strong>@Model.Solicitante</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha de registro</span>
+                <strong>@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha de recojo</span>
+                <strong>@Model.RecojoProgramado.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha límite de devolución</span>
+                <strong>@Model.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+        </section>
+
+        <!-- MOTIVO -->
+        <section class="detalle-solicitud-tarjeta detalle-solicitud-completa">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-motivo">
+                    <i class="bi bi-chat-left-text"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">JUSTIFICACIÓN</span>
+                    <h4>Motivo de la solicitud</h4>
+                </div>
+            </div>
+
+            <p class="detalle-solicitud-motivo">
+                @Model.Motivo
+            </p>
+        </section>
+
+        <!-- ENTREGA -->
+        <section class="detalle-solicitud-tarjeta">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-entrega">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">PRÉSTAMO</span>
+                    <h4>Información de entrega</h4>
+                </div>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Lugar de recojo</span>
+                <strong>@(Model.LugarRecojo ?? "No registrado")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha de entrega real</span>
+                <strong>
+                    @(Model.FechaEntregaReal?.ToString("dd/MM/yyyy HH:mm") ?? "Pendiente")
+                </strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Condición de entrega</span>
+                <strong>@(Model.CondicionEntrega ?? "No registrada")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Accesorios entregados</span>
+                <strong>@(Model.AccesoriosEntrega ?? "No registrados")</strong>
+            </div>
+        </section>
+
+        <!-- DEVOLUCIÓN -->
+        <section class="detalle-solicitud-tarjeta">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-devolucion">
+                    <i class="bi bi-arrow-return-left"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">PRÉSTAMO</span>
+                    <h4>Información de devolución</h4>
+                </div>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha de devolución real</span>
+                <strong>
+                    @(Model.FechaDevolucionReal?.ToString("dd/MM/yyyy HH:mm") ?? "Pendiente")
+                </strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Condición de devolución</span>
+                <strong>@(Model.CondicionDevolucion ?? "No registrada")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Accesorios devueltos</span>
+                <strong>@(Model.AccesoriosDevolucion ?? "No registrados")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Tiempo de atraso</span>
+                <strong>@Model.MinutosAtraso minutos</strong>
+            </div>
+        </section>
+
+        <!-- SEGUIMIENTO -->
+        <section class="detalle-solicitud-tarjeta">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-seguimiento">
+                    <i class="bi bi-activity"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">CONTROL</span>
+                    <h4>Seguimiento</h4>
+                </div>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>¿Solicitud vencida?</span>
+                <strong>@(Model.EstaVencida ? "Sí" : "No")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>¿Devolución con atraso?</span>
+                <strong>@(Model.DevueltoConAtraso ? "Sí" : "No")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>¿Devolución con incidencia?</span>
+                <strong>@(Model.DevueltoConIncidencia ? "Sí" : "No")</strong>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.MotivoCierre))
+            {
+                <div class="detalle-solicitud-dato">
+                    <span>Motivo de cierre</span>
+                    <strong>@Model.MotivoCierre</strong>
+                </div>
+            }
+        </section>
+
+        <!-- INCIDENCIAS -->
+        @if (Model.Incidencias != null && Model.Incidencias.Any())
+        {
+            <section class="detalle-solicitud-tarjeta detalle-solicitud-completa">
+                <div class="detalle-tarjeta-encabezado">
+                    <div class="detalle-tarjeta-icono detalle-icono-incidencia">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <span class="detalle-tarjeta-etiqueta">REGISTROS</span>
+                        <h4>Incidencias y sanciones</h4>
+                    </div>
+                </div>
+
+                @foreach (var incidencia in Model.Incidencias)
+                {
+                    <div class="detalle-solicitud-incidencia">
+
+                        <div class="detalle-incidencia-etiqueta">
+                            <i class="bi bi-clipboard2-pulse"></i>
+                            Registro de incidencia
+                        </div>
+
+                        <div class="detalle-incidencia-grid">
+                            <div class="detalle-solicitud-dato">
+                                <span>Tipo de incidencia</span>
+                                <strong>@incidencia.TipoIncidencia</strong>
+                            </div>
+
+                            <div class="detalle-solicitud-dato">
+                                <span>Observación</span>
+                                <strong>@(incidencia.Observacion ?? "Sin observaciones")</strong>
+                            </div>
+
+                            <div class="detalle-solicitud-dato">
+                                <span>Tipo de sanción</span>
+                                <strong>@(incidencia.TipoSancion?.ToString() ?? "Sin sanción registrada")</strong>
+                            </div>
+
+                            <div class="detalle-solicitud-dato">
+                                <span>Motivo de sanción</span>
+                                <strong>@(incidencia.MotivoSancion ?? "No registrado")</strong>
+                            </div>
+
+                            <div class="detalle-solicitud-dato">
+                                <span>Periodo de sanción</span>
+                                <strong>
+                                    @(incidencia.FechaInicio?.ToString("dd/MM/yyyy") ?? "—")
+                                    -
+                                    @(incidencia.FechaFin?.ToString("dd/MM/yyyy") ?? "—")
+                                </strong>
+                            </div>
+
+                            @if (incidencia.FechaAnulacion.HasValue)
+                            {
+                                <div class="detalle-solicitud-dato">
+                                    <span>Fecha de anulación</span>
+                                    <strong>@incidencia.FechaAnulacion.Value.ToString("dd/MM/yyyy")</strong>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </section>
+        }
+
+    </div>
+</div>

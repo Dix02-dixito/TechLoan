@@ -1,0 +1,362 @@
+﻿@model TechLoan.Web.ViewModels.SancionRegistroViewModel
+
+@{
+    ViewData["Title"] = "registrar sancion";
+}
+
+<div class="models-index-page">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-10 col-xl-9">
+
+            <div class="mb-4">
+
+                <a asp-controller="Incidencias" asp-action="Detalle" asp-route-id="@Model.IdIncidencia" class="text-decoration-none text-muted">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    volver a la incidencia
+                </a>
+
+            </div>
+
+            <div class="models-index-header">
+
+                <div>
+                    <span class="models-index-eyebrow">administracion del sistema</span>
+                    <h2>registrar sancion</h2>
+                    <p>registra una advertencia o restriccion relacionada con la incidencia</p>
+                </div>
+
+                <div class="models-filter-icon">
+                    <i class="bi bi-person-lock"></i>
+                </div>
+
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.MensajeError))
+            {
+                <div class="alert models-alert-danger" role="alert">
+
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>@Model.MensajeError</span>
+
+                </div>
+            }
+
+            @if (Model.Incidencia != null)
+            {
+                <div class="models-filter-card">
+
+                    <div class="models-filter-heading">
+
+                        <div class="models-filter-icon">
+                            <i class="bi bi-exclamation-triangle"></i>
+                        </div>
+
+                        <div>
+                            <h3>datos de la incidencia</h3>
+                            <p>verifica la informacion del usuario y del equipo relacionado</p>
+                        </div>
+
+                    </div>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-person me-2"></i>
+                                usuario
+                            </div>
+
+                            <strong>@Model.Incidencia.Solicitante</strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-file-earmark-text me-2"></i>
+                                codigo de solicitud
+                            </div>
+
+                            <strong>@Model.Incidencia.CodigoSolicitud</strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-laptop me-2"></i>
+                                modelo del equipo
+                            </div>
+
+                            <strong>@Model.Incidencia.Modelo</strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-upc-scan me-2"></i>
+                                codigo de inventario
+                            </div>
+
+                            <strong>@(Model.Incidencia.CodigoInventario ?? "sin registro")</strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-hash me-2"></i>
+                                codigo de incidencia
+                            </div>
+
+                            <strong>@Model.Incidencia.IdIncidencia</strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-2">
+                                tipo de incidencia
+                            </div>
+
+                            @switch (Model.Incidencia.Tipo)
+                            {
+                                case 1:
+
+                                    <span class="badge rounded-pill bg-warning text-dark">
+                                        <i class="bi bi-clock-history"></i>
+                                        atraso
+                                    </span>
+
+                                    break;
+
+                                case 2:
+
+                                    <span class="badge rounded-pill bg-danger">
+                                        <i class="bi bi-tools"></i>
+                                        daño nuevo
+                                    </span>
+
+                                    break;
+
+                                case 3:
+
+                                    <span class="badge rounded-pill bg-secondary">
+                                        <i class="bi bi-paperclip"></i>
+                                        accesorio faltante
+                                    </span>
+
+                                    break;
+
+                                default:
+
+                                    <span class="badge rounded-pill bg-secondary">
+                                        desconocido
+                                    </span>
+
+                                    break;
+                            }
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <div class="models-form-label mb-2">
+                                <i class="bi bi-chat-left-text me-1"></i>
+                                observacion de la incidencia
+                            </div>
+
+                            <div class="border rounded p-3 bg-light text-break">
+                                @(Model.Incidencia.Observacion ?? "sin observaciones")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <form asp-controller="Sanciones" asp-action="Registrar" method="post">
+
+                        <input type="hidden" asp-for="IdIncidencia" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="models-filter-heading">
+
+                            <div class="models-filter-icon">
+                                <i class="bi bi-shield-exclamation"></i>
+                            </div>
+
+                            <div>
+                                <h3>datos de la sancion</h3>
+                                <p>selecciona el tipo de sancion que se aplicara al usuario</p>
+                            </div>
+
+                        </div>
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Tipo" class="models-form-label">
+                                    <i class="bi bi-list-check me-1"></i>
+                                    tipo de sancion
+                                </label>
+
+                                <select asp-for="Tipo" class="form-select models-filter-input">
+
+                                    <option value="">seleccione una opcion</option>
+                                    <option value="1">advertencia</option>
+                                    <option value="2">restriccion</option>
+
+                                </select>
+
+                                <span asp-validation-for="Tipo" class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Dias" class="models-form-label">
+                                    <i class="bi bi-calendar-range me-1"></i>
+                                    dias de restriccion
+                                </label>
+
+                                <input asp-for="Dias" type="number" min="1" class="form-control models-filter-input" placeholder="cantidad de dias" />
+
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    solamente para restricciones
+                                </div>
+
+                                <span asp-validation-for="Dias" class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="Motivo" class="models-form-label">
+                                    <i class="bi bi-chat-left-text me-1"></i>
+                                    motivo de la sancion
+                                </label>
+
+                                <textarea asp-for="Motivo" class="form-control" rows="5" maxlength="300" placeholder="describe el motivo por el cual se aplicara la sancion"></textarea>
+
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    maximo de 300 caracteres
+                                </div>
+
+                                <span asp-validation-for="Motivo" class="text-danger small"></span>
+
+                            </div>
+
+                        </div>
+
+                        <div id="avisoAdvertencia" class="alert alert-info mt-4 d-none" role="status">
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <i class="bi bi-info-circle-fill fs-4"></i>
+
+                                <div>
+
+                                    <strong>advertencia</strong>
+
+                                    <div>
+                                        se registrara una advertencia en el historial del usuario
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div id="avisoRestriccion" class="alert alert-warning mt-4 d-none" role="status">
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+
+                                <div>
+
+                                    <strong>restriccion de prestamos</strong>
+
+                                    <div>
+                                        el usuario tendra una restriccion durante la cantidad de dias indicada
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                            <small class="text-muted">
+                                <i class="bi bi-shield-check me-1"></i>
+                                verifica los datos antes de registrar la sancion
+                            </small>
+
+                            <div class="models-filter-actions">
+
+                                <a asp-controller="Incidencias" asp-action="Detalle" asp-route-id="@Model.IdIncidencia" class="models-clear-button">
+                                    cancelar
+                                </a>
+
+                                <button type="submit" class="models-search-button">
+                                    <i class="bi bi-check-circle"></i>
+                                    registrar sancion
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+            }
+            else
+            {
+                <div class="models-list-card">
+
+                    <div class="models-empty-state">
+
+                        <div class="models-empty-icon">
+                            <i class="bi bi-inbox"></i>
+                        </div>
+
+                        <h4>no se encontro la incidencia</h4>
+
+                        <p>regresa al listado para consultar las incidencias disponibles</p>
+
+                        <a asp-controller="Incidencias" asp-action="Index" class="models-clear-button">
+                            <i class="bi bi-arrow-left"></i>
+                            volver a incidencias
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/sanciones/registrar.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,122 @@
+﻿@model TechLoan.Web.DTOs.ModeloEquipoDto
+
+@{
+    ViewData["Title"] = "Información del producto";
+}
+
+<div class="container py-4 catalog-detail-page">
+
+    <a asp-controller="Catalogo"
+       asp-action="Index"
+       class="catalog-back-link">
+        <i class="bi bi-arrow-left"></i>
+        Volver al catálogo
+    </a>
+
+    <div class="catalog-detail-card">
+
+        <div class="catalog-detail-image-panel">
+
+            <span class="catalog-detail-image-label">
+                <i class="bi bi-laptop"></i>
+                EQUIPO TECNOLÓGICO
+            </span>
+
+            <div class="catalog-detail-image">
+                @if (!string.IsNullOrWhiteSpace(Model.FotoUrl))
+                {
+                    <img src="@Model.FotoUrl"
+                         alt="@Model.Nombre"
+                         class="img-fluid" />
+                }
+                else
+                {
+                    <div class="catalog-no-image">
+                        <i class="bi bi-image"></i>
+                        <h4>TECHLOAN</h4>
+                        <p>Imagen no disponible</p>
+                    </div>
+                }
+            </div>
+
+            <div class="catalog-image-footer">
+                <i class="bi bi-shield-check"></i>
+                <span>Equipos disponibles para uso institucional</span>
+            </div>
+
+        </div>
+
+        <div class="catalog-detail-content">
+
+            <div class="catalog-detail-top">
+                <span class="catalog-category-badge">
+                    <i class="bi bi-grid"></i>
+                    @Model.Categoria
+                </span>
+
+                <span class="catalog-detail-reference">
+                    FICHA DEL EQUIPO
+                </span>
+            </div>
+
+            <div class="catalog-brand">
+                <i class="bi bi-bookmark"></i>
+                @Model.Marca
+            </div>
+
+            <h1 class="catalog-detail-title">
+                @Model.Nombre
+            </h1>
+
+            <div class="catalog-detail-divider"></div>
+
+            <section class="catalog-accessories">
+                <div class="catalog-info-heading">
+                    <div class="catalog-info-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+
+                    <div>
+                        <h5>Accesorios incluidos</h5>
+                        <p>Contenido que acompaña al equipo.</p>
+                    </div>
+                </div>
+
+                <div class="catalog-accessories-description">
+                    @(string.IsNullOrWhiteSpace(Model.Accesorios)
+                        ? "No se especificaron accesorios."
+                        : Model.Accesorios)
+                </div>
+            </section>
+
+            <div class="catalog-detail-footer">
+
+                <div class="catalog-detail-note">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Revisa la información del equipo antes de realizar tu solicitud.</span>
+                </div>
+
+                <div class="catalog-detail-actions">
+
+                    <a asp-controller="Solicitudes"
+                       asp-action="Crear"
+                       asp-route-idModelo="@Model.IdModelo"
+                       class="catalog-request-button">
+                        <i class="bi bi-clipboard-check"></i>
+                        Solicitar equipo
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                    <a asp-controller="Catalogo"
+                       asp-action="Index"
+                       class="catalog-secondary-button">
+                        Volver
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>

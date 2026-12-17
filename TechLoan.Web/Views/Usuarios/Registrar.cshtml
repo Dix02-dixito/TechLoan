@@ -4,56 +4,201 @@
     ViewData["Title"] = "Registrar en el padrón";
 }
 
-<div class="container mt-4">
-    <h2 class="mb-4">Registrar en el padrón</h2>
-    <div class="card shadow-sm">
-        <div class="card-body">
+<div class="padron-registro-page">
+
+    <div class="padron-registro-header">
+        <div>
+            <span class="padron-registro-etiqueta">
+                <i class="bi bi-person-vcard-fill"></i>
+                GESTIÓN DE USUARIOS
+            </span>
+
+            <h2>Registrar en el padrón</h2>
+            <p>Incorpora los datos de una nueva persona al registro institucional.</p>
+        </div>
+
+        <a asp-action="Index" class="padron-volver-btn">
+            <i class="bi bi-arrow-left"></i>
+            Volver
+        </a>
+    </div>
+
+    <div class="padron-registro-contenido">
+
+        <div class="padron-registro-panel">
+
+            <div class="padron-panel-header">
+                <div class="padron-panel-icono">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+
+                <div>
+                    <h3>Datos de registro</h3>
+                    <p>Completa la información solicitada para registrar a la persona.</p>
+                </div>
+            </div>
+
             <form asp-controller="Usuarios" asp-action="Registrar" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label asp-for="TipoPersona" class="form-label"></label>
-                        <select asp-for="TipoPersona" class="form-select">
-                            <option value="">Seleccione...</option>
-                            @foreach (var item in ViewBag.Roles)
-                            {
-                                <option value="@((int)item)" selected="@(Model.TipoPersona == item)">@item</option>
-                            }
-                        </select>
-                        <span asp-validation-for="TipoPersona" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="Codigo" class="form-label"></label>
-                        <input asp-for="Codigo" class="form-control" />
-                        <span asp-validation-for="Codigo" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="Dni" class="form-label"></label>
-                        <input asp-for="Dni" class="form-control" maxlength="8" />
-                        <span asp-validation-for="Dni" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-6">
-                        <label asp-for="Nombres" class="form-label"></label>
-                        <input asp-for="Nombres" class="form-control" />
-                        <span asp-validation-for="Nombres" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-6">
-                        <label asp-for="Apellidos" class="form-label"></label>
-                        <input asp-for="Apellidos" class="form-control" />
-                        <span asp-validation-for="Apellidos" class="text-danger"></span>
-                    </div>
-                    <div class="col-md-12">
-                        <label asp-for="Correo" class="form-label"></label>
-                        <input asp-for="Correo" class="form-control" placeholder="Ej.: IO72110499@@techloan.edu.pe" />
-                        <span asp-validation-for="Correo" class="text-danger"></span>
-                    </div>
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger padron-validacion mb-3"></div>
+
+                <div class="padron-seccion-titulo">
+                    <i class="bi bi-person-badge"></i>
+                    Identificación institucional
                 </div>
-                <div class="mt-4">
-                    <button type="submit" class="btn btn-primary">Registrar</button>
-                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+
+                <div class="row g-4">
+
+                    <div class="col-md-4">
+                        <label asp-for="TipoPersona" class="form-label padron-label"></label>
+
+                        <div class="padron-input-wrap padron-select-wrap">
+                            <i class="bi bi-people"></i>
+
+                            <select asp-for="TipoPersona" class="form-select padron-input">
+                                <option value="">Seleccione...</option>
+
+                                @foreach (var item in ViewBag.Roles)
+                                {
+                                    <option value="@((int)item)" selected="@(Model.TipoPersona == item)">@item</option>
+                                }
+                            </select>
+                        </div>
+
+                        <span asp-validation-for="TipoPersona" class="text-danger padron-error"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Codigo" class="form-label padron-label"></label>
+
+                        <div class="padron-input-wrap">
+                            <i class="bi bi-upc-scan"></i>
+                            <input asp-for="Codigo" class="form-control padron-input" />
+                        </div>
+
+                        <span asp-validation-for="Codigo" class="text-danger padron-error"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Dni" class="form-label padron-label"></label>
+
+                        <div class="padron-input-wrap">
+                            <i class="bi bi-card-text"></i>
+                            <input asp-for="Dni"
+                                   class="form-control padron-input"
+                                   maxlength="8" />
+                        </div>
+
+                        <span asp-validation-for="Dni" class="text-danger padron-error"></span>
+                    </div>
+
                 </div>
+
+                <div class="padron-seccion-separador"></div>
+
+                <div class="padron-seccion-titulo">
+                    <i class="bi bi-person-lines-fill"></i>
+                    Información personal
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label asp-for="Nombres" class="form-label padron-label"></label>
+
+                        <div class="padron-input-wrap">
+                            <i class="bi bi-person"></i>
+                            <input asp-for="Nombres" class="form-control padron-input" />
+                        </div>
+
+                        <span asp-validation-for="Nombres" class="text-danger padron-error"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Apellidos" class="form-label padron-label"></label>
+
+                        <div class="padron-input-wrap">
+                            <i class="bi bi-people"></i>
+                            <input asp-for="Apellidos" class="form-control padron-input" />
+                        </div>
+
+                        <span asp-validation-for="Apellidos" class="text-danger padron-error"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Correo" class="form-label padron-label"></label>
+
+                        <div class="padron-input-wrap">
+                            <i class="bi bi-envelope"></i>
+                            <input asp-for="Correo"
+                                   class="form-control padron-input"
+                                   placeholder="Ej.: IO72110499@@techloan.edu.pe" />
+                        </div>
+
+                        <span asp-validation-for="Correo" class="text-danger padron-error"></span>
+
+                        <div class="padron-ayuda">
+                            <i class="bi bi-info-circle"></i>
+                            Ingresa el correo institucional correspondiente a la persona.
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="padron-registro-acciones">
+                    <a asp-action="Index" class="padron-cancelar-btn">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="padron-guardar-btn">
+                        <i class="bi bi-person-check-fill"></i>
+                        Registrar
+                    </button>
+                </div>
+
             </form>
         </div>
+
+        <aside class="padron-info-panel">
+
+            <div class="padron-info-icono">
+                <i class="bi bi-journal-check"></i>
+            </div>
+
+            <h4>Registro institucional</h4>
+
+            <p>
+                Esta sección permite incorporar personas al padrón de TechLoan
+                mediante sus datos de identificación y contacto.
+            </p>
+
+            <div class="padron-info-item">
+                <span>01</span>
+                <div>
+                    <strong>Identificación</strong>
+                    <small>Selecciona el tipo de persona e ingresa sus códigos.</small>
+                </div>
+            </div>
+
+            <div class="padron-info-item">
+                <span>02</span>
+                <div>
+                    <strong>Datos personales</strong>
+                    <small>Completa nombres, apellidos y correo.</small>
+                </div>
+            </div>
+
+            <div class="padron-info-item">
+                <span>03</span>
+                <div>
+                    <strong>Registro</strong>
+                    <small>Envía la información para su registro.</small>
+                </div>
+            </div>
+
+        </aside>
+
     </div>
 </div>
 

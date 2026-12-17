@@ -1,0 +1,131 @@
+﻿@model TechLoan.Web.DTOs.RegistrarSolicitudDto
+
+@{
+    ViewData["Title"] = "Solicitar equipo";
+}
+
+<div class="solicitud-page">
+    <section class="solicitud-encabezado">
+        <div class="solicitud-encabezado-contenido">
+            <span class="solicitud-etiqueta">
+                <i class="bi bi-laptop"></i>
+                TECHLOAN / SOLICITUDES
+            </span>
+
+            <h1>Solicitar equipo</h1>
+            <p>Completa los datos para registrar tu solicitud de préstamo.</p>
+        </div>
+
+        <a asp-controller="Catalogo" asp-action="Index" class="btn-solicitud-volver">
+            <i class="bi bi-arrow-left"></i>
+            Volver al catálogo
+        </a>
+    </section>
+
+    <section class="solicitud-formulario-card">
+        <div class="solicitud-formulario-titulo">
+            <div class="solicitud-formulario-icono">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+
+            <div>
+                <span class="solicitud-subtitulo">NUEVA SOLICITUD</span>
+                <h2>Datos del préstamo</h2>
+                <p>Revisa las fechas antes de enviar tu solicitud.</p>
+            </div>
+        </div>
+
+        <form asp-controller="Solicitudes" asp-action="Crear" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="solicitud-error"></div>
+
+            <input asp-for="IdModelo" type="hidden" />
+
+            <div class="solicitud-campo">
+                <label asp-for="Motivo">
+                    <i class="bi bi-chat-left-text"></i>
+                    Motivo de la solicitud
+                </label>
+
+                <textarea asp-for="Motivo"
+                          rows="4"
+                          maxlength="300"
+                          placeholder="Explica brevemente para qué necesitas el equipo..."></textarea>
+
+                <div class="solicitud-campo-ayuda">
+                    <i class="bi bi-info-circle"></i>
+                    Describe brevemente el uso que le darás al equipo.
+                </div>
+
+                <span asp-validation-for="Motivo" class="solicitud-error"></span>
+            </div>
+
+            <div class="solicitud-separador"></div>
+
+            <div class="solicitud-fechas-encabezado">
+                <div>
+                    <h3>
+                        <i class="bi bi-calendar-range"></i>
+                        Fechas del préstamo
+                    </h3>
+                    <p>Indica cuándo necesitas recoger y devolver el equipo.</p>
+                </div>
+            </div>
+
+            <div class="solicitud-fechas">
+                <div class="solicitud-campo">
+                    <label asp-for="RecojoProgramado">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                        Fecha y hora de recojo
+                    </label>
+
+                    <input asp-for="RecojoProgramado"
+                           type="datetime-local"
+                           value="@Model.RecojoProgramado.ToString("yyyy-MM-ddTHH:mm")" />
+
+                    <span asp-validation-for="RecojoProgramado" class="solicitud-error"></span>
+                </div>
+
+                <div class="solicitud-campo">
+                    <label asp-for="DevolucionLimite">
+                        <i class="bi bi-calendar-check"></i>
+                        Fecha y hora de devolución
+                    </label>
+
+                    <input asp-for="DevolucionLimite"
+                           type="datetime-local"
+                           value="@Model.DevolucionLimite.ToString("yyyy-MM-ddTHH:mm")" />
+
+                    <span asp-validation-for="DevolucionLimite" class="solicitud-error"></span>
+                </div>
+            </div>
+
+            <div class="solicitud-aviso">
+                <div class="solicitud-aviso-icono">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div>
+                    <strong>Ten en cuenta</strong>
+                    <p>El préstamo tiene una duración máxima de 7 días.</p>
+                </div>
+            </div>
+
+            <div class="solicitud-formulario-acciones">
+                <a asp-controller="Catalogo" asp-action="Index" class="btn-solicitud-cancelar">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn-solicitud-enviar">
+                    <i class="bi bi-send"></i>
+                    Registrar solicitud
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

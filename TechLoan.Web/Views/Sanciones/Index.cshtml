@@ -1,0 +1,451 @@
+﻿@model TechLoan.Web.ViewModels.SancionesViewModel
+
+@{
+    ViewData["Title"] = "administracion de sanciones";
+}
+
+<div class="models-index-page">
+
+    <div class="models-index-header">
+
+        <div>
+            <span class="models-index-eyebrow">administracion del sistema</span>
+            <h2>administracion de sanciones</h2>
+            <p>consulta y administra las sanciones registradas a los usuarios de techloan</p>
+        </div>
+
+        <div class="models-filter-actions">
+
+            <a asp-controller="Incidencias" asp-action="Index" asp-route-estado="1" class="models-search-button">
+                <i class="bi bi-exclamation-triangle"></i>
+                ver incidencias pendientes
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert models-alert-success" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@TempData["Exito"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert models-alert-danger" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert models-alert-danger" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@Model.MensajeError</span>
+        </div>
+    }
+
+    <div class="models-filter-card">
+
+        <div class="models-filter-heading">
+
+            <div class="models-filter-icon">
+                <i class="bi bi-funnel"></i>
+            </div>
+
+            <div>
+                <h3>filtrar sanciones</h3>
+                <p>busca por nombre del usuario, codigo de solicitud o estado de la sancion</p>
+            </div>
+
+        </div>
+
+        <form asp-controller="Sanciones" asp-action="Index" method="get" class="row g-3 align-items-end">
+
+            <div class="col-lg-4 col-md-6">
+
+                <label asp-for="Busqueda" class="models-form-label">
+                    buscar sancion
+                </label>
+
+                <div class="models-search-wrapper">
+
+                    <i class="bi bi-search"></i>
+
+                    <input asp-for="Busqueda" type="text" maxlength="100" class="form-control models-filter-input" placeholder="usuario o codigo de solicitud" />
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <label asp-for="Estado" class="models-form-label">
+                    estado
+                </label>
+
+                <div class="models-search-wrapper">
+
+                    <i class="bi bi-activity"></i>
+
+                    <select asp-for="Estado" class="form-select models-filter-input">
+
+                        <option value="">todos los estados</option>
+                        <option value="1">vigente</option>
+                        <option value="2">vencida</option>
+                        <option value="3">anulada</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-2 col-md-6">
+
+                <label asp-for="RegistrosPorPagina" class="models-form-label">
+                    registros por pagina
+                </label>
+
+                <select asp-for="RegistrosPorPagina" class="form-select models-filter-input">
+
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+
+                </select>
+
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+
+                <div class="models-filter-actions">
+
+                    <button type="submit" class="models-search-button">
+                        <i class="bi bi-search"></i>
+                        buscar
+                    </button>
+
+                    <a asp-action="Index" class="models-clear-button" title="limpiar filtros">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        limpiar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    @if (string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="models-list-card">
+
+            <div class="models-list-header">
+
+                <div>
+
+                    <div class="models-list-title">
+
+                        <i class="bi bi-person-lock"></i>
+                        <h3>listado de sanciones</h3>
+
+                    </div>
+
+                    <p>consulta el historial de advertencias y restricciones aplicadas a los usuarios</p>
+
+                </div>
+
+                <div class="models-total-count">
+
+                    <strong>@Model.TotalRegistros</strong>
+                    <span>registros</span>
+
+                </div>
+
+            </div>
+
+            @if (Model.Sanciones.Count > 0)
+            {
+                <div class="table-responsive models-table-wrapper">
+
+                    <table class="table models-table align-middle">
+
+                        <thead>
+
+                            <tr>
+                                <th>id</th>
+                                <th>usuario</th>
+                                <th>solicitud</th>
+                                <th>tipo</th>
+                                <th>motivo</th>
+                                <th>fecha de inicio</th>
+                                <th>fecha de fin</th>
+                                <th>estado</th>
+                                <th class="text-end">acciones</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.Sanciones)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <strong>@item.IdSancion</strong>
+                                    </td>
+
+                                    <td>
+
+                                        <span class="models-brand">
+
+                                            <i class="bi bi-person"></i>
+                                            @item.Usuario
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+                                        <strong>@item.CodigoSolicitud</strong>
+                                    </td>
+
+                                    <td>
+
+                                        @switch (item.Tipo)
+                                        {
+                                            case 1:
+
+                                                <span class="badge rounded-pill bg-warning text-dark">
+                                                    <i class="bi bi-exclamation-triangle"></i>
+                                                    advertencia
+                                                </span>
+
+                                                break;
+
+                                            case 2:
+
+                                                <span class="badge rounded-pill bg-danger">
+                                                    <i class="bi bi-person-lock"></i>
+                                                    restriccion
+                                                </span>
+
+                                                break;
+
+                                            default:
+
+                                                <span class="badge rounded-pill bg-secondary">
+                                                    desconocido
+                                                </span>
+
+                                                break;
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="text-break" title="@item.Motivo">
+                                            @(string.IsNullOrWhiteSpace(item.Motivo) ? "sin motivo" : item.Motivo.Length > 45 ? item.Motivo.Substring(0, 45) + "…" : item.Motivo)
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <div class="text-nowrap">
+                                            <i class="bi bi-calendar-check me-1"></i>
+                                            @item.FechaInicio.ToString("dd/MM/yyyy")
+                                        </div>
+
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock me-1"></i>
+                                            @item.FechaInicio.ToString("HH:mm")
+                                        </small>
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (item.FechaFin.HasValue)
+                                        {
+                                            <div class="text-nowrap">
+                                                <i class="bi bi-calendar-event me-1"></i>
+                                                @item.FechaFin.Value.ToString("dd/MM/yyyy")
+                                            </div>
+
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock me-1"></i>
+                                                @item.FechaFin.Value.ToString("HH:mm")
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted text-nowrap">
+                                                <i class="bi bi-dash-circle me-1"></i>
+                                                sin vencimiento
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        @switch (item.EstadoSancion)
+                                        {
+                                            case 1:
+
+                                                <span class="badge rounded-pill bg-success">
+                                                    <i class="bi bi-check-circle-fill"></i>
+                                                    vigente
+                                                </span>
+
+                                                break;
+
+                                            case 2:
+
+                                                <span class="badge rounded-pill bg-secondary">
+                                                    <i class="bi bi-clock-history"></i>
+                                                    vencida
+                                                </span>
+
+                                                break;
+
+                                            case 3:
+
+                                                <span class="badge rounded-pill bg-dark">
+                                                    <i class="bi bi-x-circle-fill"></i>
+                                                    anulada
+                                                </span>
+
+                                                break;
+
+                                            default:
+
+                                                <span class="badge rounded-pill bg-secondary">
+                                                    desconocido
+                                                </span>
+
+                                                break;
+                                        }
+
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        <div class="models-row-actions">
+
+                                            <a asp-action="Detalle" asp-route-id="@item.IdSancion" class="models-edit-button" title="ver detalle de la sancion">
+                                                <i class="bi bi-eye"></i>
+                                                detalle
+                                            </a>
+
+                                            @if (item.EstadoSancion == 1 || item.EstadoSancion == 2)
+                                            {
+                                                <a asp-action="Anular" asp-route-id="@item.IdSancion" class="models-toggle-button deactivate" title="anular sancion">
+                                                    <i class="bi bi-x-circle"></i>
+                                                    anular
+                                                </a>
+                                            }
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="models-empty-state">
+
+                    <div class="models-empty-icon">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+
+                    @if (Model.Pagina > 1)
+                    {
+                        <h4>no hay sanciones en esta pagina</h4>
+
+                        <p>regresa a la primera pagina para consultar los registros disponibles</p>
+
+                        <a asp-action="Index" asp-route-pagina="1" asp-route-busqueda="@Model.Busqueda" asp-route-estado="@Model.Estado" asp-route-registrosPorPagina="@Model.RegistrosPorPagina" class="models-clear-button">
+                            <i class="bi bi-arrow-left"></i>
+                            volver a la primera pagina
+                        </a>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(Model.Busqueda) || Model.Estado != null)
+                    {
+                        <h4>no se encontraron sanciones</h4>
+
+                        <p>no existen resultados con los filtros aplicados</p>
+
+                        <a asp-action="Index" class="models-clear-button">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            limpiar filtros
+                        </a>
+                    }
+                    else
+                    {
+                        <h4>no hay sanciones registradas</h4>
+
+                        <p>las sanciones aplicadas desde una incidencia apareceran en este listado</p>
+                    }
+
+                </div>
+            }
+
+            @if (Model.TotalPaginas > 0 && Model.Pagina <= Model.TotalPaginas)
+            {
+                <div class="models-pagination">
+
+                    <span class="models-page-info">
+                        pagina <strong>@Model.Pagina</strong> de <strong>@Model.TotalPaginas</strong>
+                    </span>
+
+                    <div class="models-page-actions">
+
+                        @if (Model.Pagina > 1)
+                        {
+                            <a asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-busqueda="@Model.Busqueda" asp-route-estado="@Model.Estado" asp-route-registrosPorPagina="@Model.RegistrosPorPagina" class="models-page-button">
+
+                                <i class="bi bi-chevron-left"></i>
+                                anterior
+
+                            </a>
+                        }
+
+                        @if (Model.Pagina < Model.TotalPaginas)
+                        {
+                            <a asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-busqueda="@Model.Busqueda" asp-route-estado="@Model.Estado" asp-route-registrosPorPagina="@Model.RegistrosPorPagina" class="models-page-button">
+
+                                siguiente
+                                <i class="bi bi-chevron-right"></i>
+
+                            </a>
+                        }
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>

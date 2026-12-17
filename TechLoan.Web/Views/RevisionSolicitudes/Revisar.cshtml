@@ -1,0 +1,259 @@
+﻿@model TechLoan.Web.DTOs.DetalleSolicitudDto
+@using TechLoan.Web.DTOs
+@using TechLoan.Web.Helpers
+
+@{
+    ViewData["Title"] = "Revisar solicitud";
+    var unidades = ViewBag.Unidades as List<UnidadDisponibleDto> ?? new List<UnidadDisponibleDto>();
+}
+
+<div class="detalle-solicitud">
+
+    <div class="detalle-solicitud-encabezado">
+        <div>
+            <span class="detalle-solicitud-etiqueta">
+                <i class="bi bi-clipboard-data"></i>
+                PROCESOS
+            </span>
+
+            <h2>Revisar solicitud</h2>
+            <p>Consulta los datos de la solicitud y decide si se aprueba o se rechaza.</p>
+        </div>
+
+        <a asp-action="Index" class="detalle-solicitud-volver">
+            <i class="bi bi-arrow-left"></i>
+            Volver a solicitudes
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert models-alert-danger">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <div class="detalle-solicitud-codigo">
+        <div class="detalle-codigo-icono">
+            <i class="bi bi-file-earmark-text"></i>
+        </div>
+
+        <div class="detalle-codigo-info">
+            <span>Código de solicitud</span>
+            <h3>@Model.CodigoSolicitud</h3>
+        </div>
+
+        <div class="detalle-codigo-estado">
+            <span>Estado</span>
+            <strong>
+                <span class="badge @EstadoTexto.ClaseSolicitud(Model.Estado)">
+                    @EstadoTexto.Solicitud(Model.Estado)
+                </span>
+            </strong>
+        </div>
+    </div>
+
+    <div class="detalle-solicitud-grid">
+
+        <section class="detalle-solicitud-tarjeta">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-usuario">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">SOLICITANTE</span>
+                    <h4>Quién lo solicita</h4>
+                </div>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Solicitante</span>
+                <strong>@Model.Solicitante</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Fecha de registro</span>
+                <strong>@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+        </section>
+
+        <section class="detalle-solicitud-tarjeta">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-equipo">
+                    <i class="bi bi-laptop"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">EQUIPO</span>
+                    <h4>Qué solicita y cuándo</h4>
+                </div>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Equipo solicitado</span>
+                <strong>@Model.Modelo</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Recojo programado</span>
+                <strong>@Model.RecojoProgramado.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+
+            <div class="detalle-solicitud-dato">
+                <span>Devolución límite</span>
+                <strong>@Model.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.CodigoInventario))
+            {
+                <div class="detalle-solicitud-dato">
+                    <span>Unidad asignada</span>
+                    <strong>@Model.CodigoInventario</strong>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.LugarRecojo))
+            {
+                <div class="detalle-solicitud-dato">
+                    <span>Lugar de recojo</span>
+                    <strong>@Model.LugarRecojo</strong>
+                </div>
+            }
+        </section>
+
+        <section class="detalle-solicitud-tarjeta detalle-solicitud-completa">
+            <div class="detalle-tarjeta-encabezado">
+                <div class="detalle-tarjeta-icono detalle-icono-motivo">
+                    <i class="bi bi-chat-left-text"></i>
+                </div>
+                <div>
+                    <span class="detalle-tarjeta-etiqueta">JUSTIFICACIÓN</span>
+                    <h4>Motivo de la solicitud</h4>
+                </div>
+            </div>
+
+            <p class="detalle-solicitud-motivo">@Model.Motivo</p>
+        </section>
+
+        @if (!string.IsNullOrWhiteSpace(Model.MotivoCierre))
+        {
+            <section class="detalle-solicitud-tarjeta detalle-solicitud-completa">
+                <div class="detalle-tarjeta-encabezado">
+                    <div class="detalle-tarjeta-icono detalle-icono-seguimiento">
+                        <i class="bi bi-info-circle"></i>
+                    </div>
+                    <div>
+                        <span class="detalle-tarjeta-etiqueta">CIERRE</span>
+                        <h4>Motivo de cierre</h4>
+                    </div>
+                </div>
+
+                <p class="detalle-solicitud-motivo">@Model.MotivoCierre</p>
+            </section>
+        }
+
+        @if (Model.Estado == 1)
+        {
+            <!-- APROBAR -->
+            <section class="detalle-solicitud-tarjeta">
+                <div class="detalle-tarjeta-encabezado">
+                    <div class="detalle-tarjeta-icono detalle-icono-entrega">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <div>
+                        <span class="detalle-tarjeta-etiqueta">DECISIÓN</span>
+                        <h4>Aprobar y asignar unidad</h4>
+                    </div>
+                </div>
+
+                @if (unidades.Any())
+                {
+                    <form asp-action="Aprobar" asp-route-id="@Model.IdSolicitud" method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="model-form-label" for="idEquipo">Unidad disponible</label>
+                            <select id="idEquipo" name="idEquipo" class="form-select" required>
+                                <option value="">Selecciona una unidad</option>
+                                @foreach (var unidad in unidades)
+                                {
+                                    <option value="@unidad.IdEquipo">@unidad.CodigoInventario · @unidad.Ubicacion</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="model-form-label" for="lugarRecojo">Lugar de recojo</label>
+                            <input id="lugarRecojo"
+                                   name="lugarRecojo"
+                                   class="form-control"
+                                   maxlength="100"
+                                   required
+                                   placeholder="Ej. Área de recojo de equipos, primer piso" />
+                        </div>
+
+                        <button type="submit" class="model-submit-button">
+                            <i class="bi bi-check2-circle"></i>
+                            Aprobar solicitud
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning mb-0">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        No hay unidades disponibles de este modelo para esas fechas. Puedes rechazar la solicitud indicando el motivo.
+                    </div>
+                }
+            </section>
+
+            <!-- RECHAZAR -->
+            <section class="detalle-solicitud-tarjeta">
+                <div class="detalle-tarjeta-encabezado">
+                    <div class="detalle-tarjeta-icono detalle-icono-incidencia">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                    <div>
+                        <span class="detalle-tarjeta-etiqueta">DECISIÓN</span>
+                        <h4>Rechazar solicitud</h4>
+                    </div>
+                </div>
+
+                <form asp-action="Rechazar" asp-route-id="@Model.IdSolicitud" method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="model-form-label" for="motivo">Motivo del rechazo</label>
+                        <textarea id="motivo"
+                                  name="motivo"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="300"
+                                  required
+                                  placeholder="El solicitante verá este motivo en el detalle de su solicitud."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-x-circle"></i>
+                        Rechazar solicitud
+                    </button>
+                </form>
+            </section>
+        }
+        else if (Model.Estado == 2)
+        {
+            <section class="detalle-solicitud-tarjeta detalle-solicitud-completa">
+                <div class="alert alert-info mb-0 d-flex justify-content-between align-items-center">
+                    <span>Esta solicitud está aprobada y espera el recojo.</span>
+                    <a asp-controller="Entregas" asp-action="Confirmar" asp-route-id="@Model.IdSolicitud"
+                       class="btn btn-primary btn-sm">
+                        Ir a confirmar entrega
+                    </a>
+                </div>
+            </section>
+        }
+
+    </div>
+</div>

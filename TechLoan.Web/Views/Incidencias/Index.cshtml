@@ -1,0 +1,225 @@
+﻿@model TechLoan.Web.ViewModels.IncidenciasViewModel
+
+@{
+    ViewData["Title"] = "administracion de incidencias";
+}
+
+<div class="models-index-page">
+    <div class="models-index-header">
+        <div>
+            <span class="models-index-eyebrow">administracion del sistema</span>
+            <h2>administracion de incidencias</h2>
+            <p>consulta y revisa las incidencias registradas durante la devolucion de equipos</p>
+        </div>
+        <div class="models-filter-actions">
+            <a asp-controller="Sanciones" asp-action="Index" class="models-search-button">
+                <i class="bi bi-person-lock"></i> ver sanciones
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert models-alert-success" role="alert">
+            <i class="bi bi-check-circle-fill"></i> @TempData["Exito"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert models-alert-danger" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i> @TempData["Error"]
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert models-alert-danger" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i> @Model.MensajeError
+        </div>
+    }
+
+    <div class="models-filter-card">
+        <div class="models-filter-heading">
+            <div class="models-filter-icon"><i class="bi bi-funnel"></i></div>
+            <div>
+                <h3>filtrar incidencias</h3>
+                <p>busca por codigo de solicitud, solicitante o estado de revision</p>
+            </div>
+        </div>
+
+        <form asp-controller="Incidencias" asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-lg-4 col-md-6">
+                <label asp-for="Busqueda" class="models-form-label">buscar incidencia</label>
+                <div class="models-search-wrapper">
+                    <i class="bi bi-search"></i>
+                    <input asp-for="Busqueda" maxlength="100" class="form-control models-filter-input" placeholder="solicitud o nombre del usuario" />
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <label asp-for="Estado" class="models-form-label">estado</label>
+                <div class="models-search-wrapper">
+                    <i class="bi bi-activity"></i>
+                    <select asp-for="Estado" class="form-select models-filter-input">
+                        <option value="">todos los estados</option>
+                        <option value="1">pendiente de revision</option>
+                        <option value="2">revisada</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label asp-for="RegistrosPorPagina" class="models-form-label">registros por pagina</label>
+                <select asp-for="RegistrosPorPagina" class="form-select models-filter-input">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="models-filter-actions">
+                    <button type="submit" class="models-search-button"><i class="bi bi-search"></i> buscar</button>
+                    <a asp-action="Index" class="models-clear-button"><i class="bi bi-arrow-counterclockwise"></i> limpiar</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @if (string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="models-list-card">
+            <div class="models-list-header">
+                <div>
+                    <div class="models-list-title">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <h3>listado de incidencias</h3>
+                    </div>
+                    <p>consulta los atrasos, daños y accesorios faltantes registrados</p>
+                </div>
+                <div class="models-total-count">
+                    <strong>@Model.TotalRegistros</strong>
+                    <span>registros</span>
+                </div>
+            </div>
+
+            @if (Model.Incidencias.Count > 0)
+            {
+                <div class="table-responsive models-table-wrapper">
+                    <table class="table models-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>id</th>
+                                <th>solicitud</th>
+                                <th>solicitante</th>
+                                <th>equipo</th>
+                                <th>inventario</th>
+                                <th>tipo</th>
+                                <th>fecha de registro</th>
+                                <th>estado</th>
+                                <th class="text-end">acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Incidencias)
+                            {
+                                var pendiente = item.Estado == 1;
+
+                                <tr>
+                                    <td><strong>@item.IdIncidencia</strong></td>
+                                    <td><strong>@item.CodigoSolicitud</strong></td>
+                                    <td><span class="models-brand"><i class="bi bi-person"></i> @item.Solicitante</span></td>
+                                    <td><span class="models-brand"><i class="bi bi-laptop"></i> @item.Modelo</span></td>
+                                    <td><strong>@(item.CodigoInventario ?? "—")</strong></td>
+                                    <td>
+                                        @switch (item.Tipo)
+                                        {
+                                            case 1:
+                                                <span class="badge rounded-pill bg-warning text-dark"><i class="bi bi-clock-history"></i> atraso</span>
+                                                break;
+                                            case 2:
+                                                <span class="badge rounded-pill bg-danger"><i class="bi bi-tools"></i> daño nuevo</span>
+                                                break;
+                                            case 3:
+                                                <span class="badge rounded-pill bg-secondary"><i class="bi bi-paperclip"></i> accesorio faltante</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-secondary">desconocido</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="text-nowrap"><i class="bi bi-calendar-event"></i> @item.FechaRegistro.ToString("dd/MM/yyyy")</div>
+                                        <small class="text-muted"><i class="bi bi-clock"></i> @item.FechaRegistro.ToString("HH:mm")</small>
+                                    </td>
+                                    <td>
+                                        @if (pendiente)
+                                        {
+                                            <span class="badge rounded-pill bg-warning text-dark"><i class="bi bi-hourglass-split"></i> pendiente</span>
+                                        }
+                                        else if (item.Estado == 2)
+                                        {
+                                            <span class="badge rounded-pill bg-success"><i class="bi bi-check-circle"></i> revisada</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">desconocido</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="models-row-actions">
+                                            <a asp-action="Detalle" asp-route-id="@item.IdIncidencia" class="models-edit-button">
+                                                <i class="bi @(pendiente ? "bi-clipboard-check" : "bi-eye")"></i>
+                                                @(pendiente ? "revisar" : "detalle")
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="models-empty-state">
+                    <div class="models-empty-icon"><i class="bi bi-inbox"></i></div>
+                    @if (Model.Pagina > 1)
+                    {
+                        <h4>no hay incidencias en esta pagina</h4>
+                        <a asp-action="Index" asp-route-pagina="1" asp-route-busqueda="@Model.Busqueda" asp-route-estado="@Model.Estado" asp-route-registrosPorPagina="@Model.RegistrosPorPagina" class="models-clear-button">volver a la primera pagina</a>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(Model.Busqueda) || Model.Estado != null)
+                    {
+                        <h4>no se encontraron incidencias</h4>
+                        <p>no existen resultados con los filtros aplicados</p>
+                        <a asp-action="Index" class="models-clear-button"><i class="bi bi-arrow-counterclockwise"></i> limpiar filtros</a>
+                    }
+                    else
+                    {
+                        <h4>no hay incidencias registradas</h4>
+                        <p>las incidencias generadas durante las devoluciones apareceran en este listado</p>
+                    }
+                </div>
+            }
+
+            @if (Model.TotalPaginas > 0 && Model.Pagina <= Model.TotalPaginas)
+            {
+                <div class="models-pagination">
+                    <span class="models-page-info">pagina <strong>@Model.Pagina</strong> de <strong>@Model.TotalPaginas</strong></span>
+                    <div class="models-page-actions">
+                        @if (Model.Pagina > 1)
+                        {
+                            <a asp-action="Index" asp-route-pagina="@(Model.Pagina - 1)" asp-route-busqueda="@Model.Busqueda" asp-route-estado="@Model.Estado" asp-route-registrosPorPagina="@Model.RegistrosPorPagina" class="models-page-button">
+                                <i class="bi bi-chevron-left"></i> anterior
+                            </a>
+                        }
+                        @if (Model.Pagina < Model.TotalPaginas)
+                        {
+                            <a asp-action="Index" asp-route-pagina="@(Model.Pagina + 1)" asp-route-busqueda="@Model.Busqueda" asp-route-estado="@Model.Estado" asp-route-registrosPorPagina="@Model.RegistrosPorPagina" class="models-page-button">
+                                siguiente <i class="bi bi-chevron-right"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
