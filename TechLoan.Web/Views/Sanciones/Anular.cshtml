@@ -4,93 +4,291 @@
     ViewData["Title"] = "anular sancion";
 }
 
-<h2>anular sancion</h2>
+<div class="models-index-page">
 
-<hr />
+    <div class="row justify-content-center">
 
-@if (Model.Sancion != null)
-{
-    <h3>informacion de la sancion</h3>
+        <div class="col-lg-10 col-xl-9">
 
-    <p>
-        <strong>id sancion</strong>
-        @Model.Sancion.IdSancion
-    </p>
+            <div class="mb-4">
 
-    <p>
-        <strong>usuario</strong>
-        @Model.Sancion.Usuario
-    </p>
+                <a asp-action="Detalle" asp-route-id="@Model.IdSancion" class="text-decoration-none text-muted">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    volver al detalle
+                </a>
 
-    <p>
-        <strong>codigo de solicitud</strong>
-        @Model.Sancion.CodigoSolicitud
-    </p>
+            </div>
 
-    <p>
-        <strong>tipo de sancion</strong>
+            <div class="models-index-header">
 
-        @switch (Model.Sancion.Tipo)
-        {
-            case 1:
-                <span>advertencia</span>
-                break;
+                <div>
+                    <span class="models-index-eyebrow">administracion del sistema</span>
+                    <h2>anular sancion</h2>
+                    <p>verifica la informacion de la sancion antes de confirmar su anulacion</p>
+                </div>
 
-            case 2:
-                <span>restriccion</span>
-                break;
+                <div class="models-filter-icon">
+                    <i class="bi bi-shield-x"></i>
+                </div>
 
-            default:
-                <span>desconocido</span>
-                break;
-        }
-    </p>
+            </div>
 
-    <p>
-        <strong>motivo de la sancion</strong>
-        @Model.Sancion.Motivo
-    </p>
+            @if (Model.Sancion != null)
+            {
+                <div class="models-filter-card">
 
-    <p>
-        <strong>fecha de inicio</strong>
-        @Model.Sancion.FechaInicio.ToString("dd/MM/yyyy HH:mm")
-    </p>
+                    <div class="models-filter-heading">
 
-    <p>
-        <strong>fecha de fin</strong>
-        @(Model.Sancion.FechaFin?.ToString("dd/MM/yyyy HH:mm") ?? "sin vencimiento")
-    </p>
-}
+                        <div class="models-filter-icon">
+                            <i class="bi bi-person-lock"></i>
+                        </div>
 
-<hr />
+                        <div>
+                            <h3>informacion de la sancion</h3>
+                            <p>datos del usuario y de la sancion seleccionada</p>
+                        </div>
 
-<h3>datos de anulacion</h3>
+                    </div>
 
-<form asp-action="Anular" method="post">
+                    <div class="row g-4">
 
-    <input type="hidden" asp-for="IdSancion" />
+                        <div class="col-md-6">
 
-    <div asp-validation-summary="ModelOnly"></div>
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-person me-2"></i>
+                                usuario
+                            </div>
 
-    <div>
-        <label asp-for="Motivo">motivo de anulacion</label>
+                            <strong>@Model.Sancion.Usuario</strong>
 
-        <br />
+                        </div>
 
-        <textarea asp-for="Motivo" rows="5" cols="50" maxlength="300"></textarea>
+                        <div class="col-md-6">
 
-        <br />
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-file-earmark-text me-2"></i>
+                                codigo de solicitud
+                            </div>
 
-        <span asp-validation-for="Motivo"></span>
+                            <strong>@Model.Sancion.CodigoSolicitud</strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-hash me-2"></i>
+                                codigo de sancion
+                            </div>
+
+                            <strong>@Model.Sancion.IdSancion</strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="text-muted small mb-2">
+                                tipo de sancion
+                            </div>
+
+                            @switch (Model.Sancion.Tipo)
+                            {
+                                case 1:
+
+                                    <span class="badge rounded-pill bg-warning text-dark">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                        advertencia
+                                    </span>
+
+                                    break;
+
+                                case 2:
+
+                                    <span class="badge rounded-pill bg-danger">
+                                        <i class="bi bi-person-lock"></i>
+                                        restriccion
+                                    </span>
+
+                                    break;
+
+                                default:
+
+                                    <span class="badge rounded-pill bg-secondary">
+                                        desconocido
+                                    </span>
+
+                                    break;
+                            }
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="bg-light rounded p-3 h-100">
+
+                                <div class="text-muted small mb-2">
+                                    <i class="bi bi-calendar-check me-2"></i>
+                                    fecha de inicio
+                                </div>
+
+                                <strong>@Model.Sancion.FechaInicio.ToString("dd/MM/yyyy HH:mm")</strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="bg-light rounded p-3 h-100">
+
+                                <div class="text-muted small mb-2">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    fecha de fin
+                                </div>
+
+                                <strong>@(Model.Sancion.FechaFin?.ToString("dd/MM/yyyy HH:mm") ?? "sin vencimiento")</strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <div class="models-form-label mb-2">
+                                motivo de la sancion
+                            </div>
+
+                            <div class="border rounded bg-light p-3 text-break">
+                                @Model.Sancion.Motivo
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    @if (Model.Sancion.EstadoSancion == 1 || Model.Sancion.EstadoSancion == 2)
+                    {
+                        <form asp-controller="Sanciones" asp-action="Anular" method="post">
+
+                            <input type="hidden" asp-for="IdSancion" />
+
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                            <div class="models-filter-heading">
+
+                                <div class="models-filter-icon">
+                                    <i class="bi bi-clipboard-x"></i>
+                                </div>
+
+                                <div>
+                                    <h3>datos de anulacion</h3>
+                                    <p>indica el motivo por el cual se anulara la sancion</p>
+                                </div>
+
+                            </div>
+
+                            <div class="mb-4">
+
+                                <label asp-for="Motivo" class="models-form-label">
+                                    <i class="bi bi-chat-left-text me-1"></i>
+                                    motivo de anulacion
+                                </label>
+
+                                <textarea asp-for="Motivo" class="form-control" rows="5" maxlength="300" placeholder="describe el motivo por el cual se anulara la sancion"></textarea>
+
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    maximo de 300 caracteres
+                                </div>
+
+                                <span asp-validation-for="Motivo" class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="alert alert-warning d-flex align-items-center gap-3">
+
+                                <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+
+                                <div>
+                                    <strong>antes de continuar</strong>
+
+                                    <div>
+                                        la sancion quedara anulada y se conservara su registro en el historial
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <hr class="my-4" />
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                                <small class="text-muted">
+                                    <i class="bi bi-shield-check me-1"></i>
+                                    verifica el motivo antes de confirmar
+                                </small>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <a asp-action="Detalle" asp-route-id="@Model.IdSancion" class="models-clear-button">
+                                        cancelar
+                                    </a>
+
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        confirmar anulacion
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert models-alert-danger" role="alert">
+
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span>esta sancion no se puede anular</span>
+
+                        </div>
+
+                        <a asp-action="Index" class="models-clear-button">
+                            volver al listado
+                        </a>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="models-list-card">
+
+                    <div class="models-empty-state">
+
+                        <div class="models-empty-icon">
+                            <i class="bi bi-inbox"></i>
+                        </div>
+
+                        <h4>no se encontro la sancion</h4>
+
+                        <a asp-action="Index" class="models-clear-button">
+                            volver al listado
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
     </div>
 
-    <br />
-
-    <button type="submit">confirmar anulacion</button>
-
-    <a asp-action="Detalle" asp-route-id="@Model.IdSancion">cancelar</a>
-
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

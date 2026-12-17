@@ -95,6 +95,10 @@
                                 <i class="bi bi-box-arrow-up-right"></i>
                                 <span>Entregas pendientes</span>
                             </a>
+                            <a class="sidebar-link" asp-controller="Devoluciones" asp-action="Index">
+                                <i class="bi bi-box-arrow-in-down-left"></i>
+                                <span>Devoluciones pendientes</span>
+                            </a>
                         </div>
                     }
 
@@ -116,6 +120,15 @@
                             <a class="sidebar-link" asp-controller="Equipos" asp-action="Index">
                                 <i class="bi bi-box-seam"></i>
                                 <span>Unidades (inventario)</span>
+                            </a>
+                            <a class="sidebar-link" asp-controller="Incidencias" asp-action="Index">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <span>Incidencias</span>
+                            </a>
+
+                            <a class="sidebar-link" asp-controller="Sanciones" asp-action="Index">
+                                <i class="bi bi-person-lock"></i>
+                                <span>Sanciones</span>
                             </a>
                         </div>
                     }

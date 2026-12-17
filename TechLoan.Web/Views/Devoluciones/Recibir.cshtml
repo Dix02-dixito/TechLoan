@@ -1,168 +1,442 @@
 ﻿@model TechLoan.Web.ViewModels.DevolucionRegistroViewModel
 
 @{
-    ViewData["Title"] = "Registrar devolución";
+    ViewData["Title"] = "registrar devolucion";
 }
 
-<h2>Registrar devolución</h2>
+<div class="models-index-page">
 
-<hr />
-
-@if (!string.IsNullOrEmpty(Model.MensajeError))
-{
-    <p>@Model.MensajeError</p>
-}
-
-@if (Model.Entrega != null)
-{
-    <h3>Datos de la entrega</h3>
-
-    <dl>
-        <dt>Código de inventario</dt>
-        <dd>@Model.Entrega.CodigoInventario</dd>
-
-        <dt>Fecha de entrega</dt>
-        <dd>
-            @Model.Entrega.FechaEntregaReal.ToString("dd/MM/yyyy HH:mm")
-        </dd>
-
-        <dt>Condición original</dt>
-        <dd>@Model.Entrega.CondicionEntrega</dd>
-
-        <dt>Accesorios entregados</dt>
-        <dd>
-            @(Model.Entrega.AccesoriosEntrega ?? "Sin accesorios")
-        </dd>
-
-        <dt>Fecha límite de devolución</dt>
-        <dd>
-            @Model.Entrega.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")
-        </dd>
-
-        <dt>Tiempo de atraso</dt>
-        <dd>@Model.Entrega.MinutosAtraso minutos</dd>
-    </dl>
-
-    <hr />
-
-    <h3>Datos de la devolución</h3>
-
-    <form asp-controller="Devoluciones"
-          asp-action="Recibir"
-          method="post"
-          enctype="multipart/form-data">
-
-        <input type="hidden" asp-for="IdSolicitud" />
-
-        <div asp-validation-summary="ModelOnly"></div>
-
-        <div>
-            <label asp-for="CondicionDevolucion"></label>
-
-            <br />
-
-            <textarea asp-for="CondicionDevolucion"
-                      rows="3"
-                      cols="50"></textarea>
-
-            <br />
-
-            <span asp-validation-for="CondicionDevolucion"></span>
-        </div>
-
-        <br />
-
-        <div>
-            <label asp-for="AccesoriosRecibidos"></label>
-
-            <br />
-
-            <textarea asp-for="AccesoriosRecibidos"
-                      rows="3"
-                      cols="50"></textarea>
-
-            <br />
-
-            <span asp-validation-for="AccesoriosRecibidos"></span>
-        </div>
-
-        <br />
-
-        <div>
-            <input asp-for="DanoNuevo" />
-            <label asp-for="DanoNuevo"></label>
-        </div>
-
-        <br />
-
-        <div>
-            <input asp-for="AccesorioFaltante" />
-            <label asp-for="AccesorioFaltante"></label>
-        </div>
-
-        <br />
-
-        <div>
-            <input asp-for="DanoAfectaFuncionamiento" />
-
-            <label asp-for="DanoAfectaFuncionamiento"></label>
-
-            <br />
-
-            <span asp-validation-for="DanoAfectaFuncionamiento"></span>
-        </div>
-
-        <br />
-
-        <div>
-            <label asp-for="Observacion"></label>
-
-            <br />
-
-            <textarea asp-for="Observacion"
-                      rows="4"
-                      cols="50"></textarea>
-
-            <br />
-
-            <span asp-validation-for="Observacion"></span>
-        </div>
-
-        <br />
-
-        <div>
-            <label asp-for="Foto"></label>
-
-            <br />
-
-            <input asp-for="Foto"
-                   type="file"
-                   accept=".jpg,.jpeg,.png" />
-
-            <br />
-
-            <span asp-validation-for="Foto"></span>
-        </div>
-
-        <br />
-
-        <button type="submit">
-            Confirmar devolución
-        </button>
-
-        <a asp-action="Index">
-            Cancelar
+    <div class="mb-4">
+        <a asp-action="Index" class="text-decoration-none text-muted">
+            <i class="bi bi-arrow-left me-2"></i>
+            volver a devoluciones
         </a>
+    </div>
 
-    </form>
-}
-else
-{
-    <p>No se encontró información de la entrega.</p>
+    <div class="models-index-header">
 
-    <a asp-action="Index">Volver</a>
-}
+        <div>
+            <span class="models-index-eyebrow">procesos</span>
+            <h2>registrar devolucion</h2>
+            <p>verifica las condiciones del equipo y registra su recepcion</p>
+        </div>
+
+        <div class="models-filter-icon">
+            <i class="bi bi-box-arrow-in-down-left"></i>
+        </div>
+
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert models-alert-danger" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span>@Model.MensajeError</span>
+        </div>
+    }
+
+    @if (Model.Entrega != null)
+    {
+        <div class="models-filter-card">
+
+            <div class="models-filter-heading">
+
+                <div class="models-filter-icon">
+                    <i class="bi bi-laptop"></i>
+                </div>
+
+                <div>
+                    <h3>informacion de la entrega</h3>
+                    <p>consulta las condiciones originales del equipo prestado</p>
+                </div>
+
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+
+                    <div class="p-3 bg-light rounded h-100">
+
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-upc-scan me-2"></i>
+                            codigo de inventario
+                        </div>
+
+                        <strong>@Model.Entrega.CodigoInventario</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="p-3 bg-light rounded h-100">
+
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-calendar-check me-2"></i>
+                            fecha de entrega
+                        </div>
+
+                        <strong>@Model.Entrega.FechaEntregaReal.ToString("dd/MM/yyyy HH:mm")</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="p-3 bg-light rounded h-100">
+
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-calendar-event me-2"></i>
+                            fecha limite de devolucion
+                        </div>
+
+                        <strong>@Model.Entrega.DevolucionLimite.ToString("dd/MM/yyyy HH:mm")</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="models-form-label mb-2">
+                        <i class="bi bi-clipboard-check me-2"></i>
+                        condicion original
+                    </div>
+
+                    <div class="border rounded p-3 bg-light text-break">
+                        @Model.Entrega.CondicionEntrega
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="models-form-label mb-2">
+                        <i class="bi bi-paperclip me-2"></i>
+                        accesorios entregados
+                    </div>
+
+                    <div class="border rounded p-3 bg-light text-break">
+                        @(Model.Entrega.AccesoriosEntrega ?? "sin accesorios")
+                    </div>
+
+                </div>
+
+            </div>
+
+            @if (Model.Entrega.MinutosAtraso > 0)
+            {
+                <div class="alert alert-warning d-flex align-items-center mt-4 mb-0">
+
+                    <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+                    <div>
+                        <strong>prestamo vencido</strong>
+
+                        <div>
+                            el equipo presenta un atraso de @Model.Entrega.MinutosAtraso minutos
+                        </div>
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success d-flex align-items-center mt-4 mb-0">
+
+                    <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+
+                    <div>
+                        <strong>devolucion dentro del plazo</strong>
+
+                        <div>
+                            el equipo no presenta minutos de atraso
+                        </div>
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        <form asp-controller="Devoluciones" asp-action="Recibir" method="post" enctype="multipart/form-data">
+
+            <input type="hidden" asp-for="IdSolicitud" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="models-filter-card">
+
+                <div class="models-filter-heading">
+
+                    <div class="models-filter-icon">
+                        <i class="bi bi-clipboard2-check"></i>
+                    </div>
+
+                    <div>
+                        <h3>datos de la devolucion</h3>
+                        <p>registra las condiciones actuales del equipo y sus accesorios</p>
+                    </div>
+
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="CondicionDevolucion" class="models-form-label">
+                            <i class="bi bi-laptop me-1"></i>
+                            condicion del equipo
+                        </label>
+
+                        <textarea asp-for="CondicionDevolucion" class="form-control" rows="4" maxlength="300" placeholder="describe el estado actual del equipo"></textarea>
+
+                        <span asp-validation-for="CondicionDevolucion" class="text-danger small"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="AccesoriosRecibidos" class="models-form-label">
+                            <i class="bi bi-paperclip me-1"></i>
+                            accesorios recibidos
+                        </label>
+
+                        <textarea asp-for="AccesoriosRecibidos" class="form-control" rows="4" maxlength="300" placeholder="cargador, cable hdmi, mouse"></textarea>
+
+                        <span asp-validation-for="AccesoriosRecibidos" class="text-danger small"></span>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="models-filter-heading">
+
+                    <div class="models-filter-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+
+                    <div>
+                        <h3>verificacion de incidencias</h3>
+                        <p>selecciona las situaciones identificadas durante la recepcion</p>
+                    </div>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-lg-4">
+
+                        <div class="border rounded p-3 h-100">
+
+                            <div class="form-check form-switch">
+
+                                <input asp-for="DanoNuevo" class="form-check-input" role="switch" />
+
+                                <label asp-for="DanoNuevo" class="form-check-label fw-bold">
+                                    presenta un daño nuevo
+                                </label>
+
+                            </div>
+
+                            <p class="text-muted small mt-2 mb-0">
+                                el equipo presenta daños que no existian durante la entrega
+                            </p>
+
+                            <span asp-validation-for="DanoNuevo" class="text-danger small"></span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <div class="border rounded p-3 h-100">
+
+                            <div class="form-check form-switch">
+
+                                <input asp-for="AccesorioFaltante" class="form-check-input" role="switch" />
+
+                                <label asp-for="AccesorioFaltante" class="form-check-label fw-bold">
+                                    accesorio faltante
+                                </label>
+
+                            </div>
+
+                            <p class="text-muted small mt-2 mb-0">
+                                uno o mas accesorios entregados no fueron devueltos
+                            </p>
+
+                            <span asp-validation-for="AccesorioFaltante" class="text-danger small"></span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <div class="border rounded p-3 h-100">
+
+                            <div class="form-check form-switch">
+
+                                <input asp-for="DanoAfectaFuncionamiento" class="form-check-input" role="switch" />
+
+                                <label asp-for="DanoAfectaFuncionamiento" class="form-check-label fw-bold">
+                                    afecta el funcionamiento
+                                </label>
+
+                            </div>
+
+                            <p class="text-muted small mt-2 mb-0">
+                                el daño impide utilizar correctamente el equipo
+                            </p>
+
+                            <span asp-validation-for="DanoAfectaFuncionamiento" class="text-danger small"></span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div id="avisoMantenimiento" class="alert alert-warning mt-4 mb-0 d-none" role="status">
+
+                    <i class="bi bi-tools me-2"></i>
+
+                    <strong>equipo para mantenimiento</strong>
+
+                    <div class="mt-1">
+                        se ha indicado que el daño afecta el funcionamiento del equipo
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="models-filter-heading">
+
+                    <div class="models-filter-icon">
+                        <i class="bi bi-camera"></i>
+                    </div>
+
+                    <div>
+                        <h3>observaciones y evidencias</h3>
+                        <p>agrega informacion adicional y una fotografia del equipo recibido</p>
+                    </div>
+
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Observacion" class="models-form-label">
+                            <i class="bi bi-chat-left-text me-1"></i>
+                            observaciones
+                        </label>
+
+                        <textarea asp-for="Observacion" class="form-control" rows="5" maxlength="500" placeholder="describe los daños, accesorios faltantes u otras observaciones"></textarea>
+
+                        <span asp-validation-for="Observacion" class="text-danger small"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Foto" class="models-form-label">
+                            <i class="bi bi-image me-1"></i>
+                            fotografia de evidencia
+                        </label>
+
+                        <input asp-for="Foto" type="file" class="form-control" accept=".jpg,.jpeg,.png" />
+
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>
+                            formatos permitidos jpg, jpeg y png con un maximo de 5 mb
+                        </div>
+
+                        <span asp-validation-for="Foto" class="text-danger small"></span>
+
+                        <div id="contenedorFoto" class="mt-3 text-center d-none">
+
+                            <img id="vistaPrevia" class="img-thumbnail img-fluid rounded" style="max-height: 220px" alt="vista previa de la fotografia" />
+
+                            <div class="mt-2">
+
+                                <button type="button" id="quitarFoto" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                    quitar fotografia
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check me-1"></i>
+                        verifica los datos antes de confirmar la devolucion
+                    </small>
+
+                    <div class="models-filter-actions">
+
+                        <a asp-action="Index" class="models-clear-button">
+                            cancelar
+                        </a>
+
+                        <button type="submit" class="models-search-button">
+                            <i class="bi bi-check-circle"></i>
+                            confirmar devolucion
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+    }
+    else
+    {
+        <div class="models-list-card">
+
+            <div class="models-empty-state">
+
+                <div class="models-empty-icon">
+                    <i class="bi bi-inbox"></i>
+                </div>
+
+                <h4>no se encontro informacion de la entrega</h4>
+
+                <p>regresa al listado para consultar los prestamos pendientes</p>
+
+                <a asp-action="Index" class="models-clear-button">
+                    <i class="bi bi-arrow-left"></i>
+                    volver
+                </a>
+
+            </div>
+
+        </div>
+    }
+
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/devoluciones/recibir.js" asp-append-version="true"></script>
+
 }
